@@ -182,7 +182,7 @@ function endEdit(){
 try{$("keepOpen").checked=localStorage.getItem("pocketledger.keep")==="1"}catch(e){}
 $("keepOpen").addEventListener("change",function(){try{localStorage.setItem("pocketledger.keep",this.checked?"1":"0")}catch(e){}});
 $("cancelEdit").addEventListener("click",function(){endEdit();closeSheet("Entry")});
-$("openEntry").addEventListener("click",function(){if(editId!==null||convId!==null)endEdit();openSheet("Entry",this)});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#openEntry");if(!b)return;if(editId!==null||convId!==null)endEdit();openSheet("Entry",b)});   /* the button is drawn by quick.js */
 $("openHist").addEventListener("click",function(){openSheet("Hist",this);renderList()});
 $("add").addEventListener("click",function(){
   var a=parseFloat($("fa").value),it=$("fi").value.trim(),d=$("fd").value||today();
@@ -312,6 +312,21 @@ function payRef(cat){var m=PAY_RE.exec(cat);return m?{id:m[1],rate:m[2]?+m[2]:0}
 function r2(n){return Math.round(n*100)/100}
 function cm(cur,n){return cur==="MYR"?rm(n):cur+" "+Number(n).toLocaleString("en-MY",{minimumFractionDigits:0,maximumFractionDigits:2})}
 PL.money={debts:function(){return debts()},cm:cm,r2:r2};      /* for the progress module */
+/* for the one-tap buttons (quick.js): the same path as 记一笔 - local first, then the sync queue */
+PL.money.cats=CATS;
+PL.money.add=function(rec){
+  S.expenses.push(rec);queue({op:"add",row:rec});syncUI();
+  $("lm").value=rec.date.slice(0,7);listView();
+  var w=budgetRows(rec.date.slice(0,7)).filter(function(r){return r.state!=="ok"&&(r.key==="TOTAL"||r.key===rec.cat||(r.key==="AVOID"&&AVOID[rec.cat]))});
+  return {warn:w.length?budgetWarnText(w):"",bad:w.some(function(r){return r.state==="over"})};
+};
+PL.money.remove=function(id){S.expenses=S.expenses.filter(function(x){return String(x.id)!==String(id)});queue({op:"del",id:+id});syncUI();listView()};
+PL.money.totals=function(){var t=today(),o={today:0,month:0};spent().forEach(function(x){if(x.date===t)o.today+=x.amt;if(x.date.slice(0,7)===t.slice(0,7))o.month+=x.amt});o.today=Math.round(o.today*100)/100;o.month=Math.round(o.month*100)/100;return o};
+PL.money.prefill=function(o){          /* open 记一笔 with a name, a category and maybe an amount already in; the amount is what is left to type */
+  if(editId!==null||convId!==null)endEdit();
+  $("fi").value=o.item||"";if(o.cat)$("fc").value=o.cat;$("fa").value=o.amt>0?o.amt:"";$("fd").value=today();
+  hint();openSheet("Entry");
+};
 function daysUntil(due){return Math.round((new Date(due+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5)}
 function debts(){
   var list=[],by={};
@@ -782,6 +797,7 @@ function homeInsights(){
   return out.map(function(o,i){o.i=i;return o}).sort(function(a,b){return b.lv-a.lv||a.i-b.i}).slice(0,3);
 }
 function homeView(){
+  PL.emit("money");
   var t=today(),m=t.slice(0,7),has=spent().length>0||salaryFor(m).wage>0;
   $("openIns").hidden=!has;if(!has)return;
   var todayAll=0;spent().forEach(function(x){if(x.date===t)todayAll+=x.amt});

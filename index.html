@@ -184,7 +184,6 @@ details.more>summary::-webkit-details-marker{display:none}
 .lkreset{margin-top:12px;padding:12px;border-radius:12px;background:var(--surface);font-size:13px;color:var(--muted);text-align:left}
 body.shield .wrap,body.shield .tabbar{visibility:hidden}
 html.locked .wrap,html.locked .tabbar{visibility:hidden}
-.homebtns{display:flex;gap:10px;margin:14px 0 0}.homebtns .btn{min-height:54px;font-size:18px}
 #insightCard{margin-top:16px}
 .note{display:flex;flex-direction:column;gap:10px;background:var(--surface);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;font-size:15px}
 .note .notebtns{display:flex;gap:8px}
@@ -352,8 +351,23 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .tlrow{padding:10px 8px}.tlrow:hover{background:transparent}.tlrow:active{background:var(--surface2)}
 .card>h3:first-child{margin-top:0!important}
 .wnav .x{width:30px;height:30px;font-size:18px}
-#freeMini:not([hidden])+.homebtns{margin-top:14px}
-.homebtns{margin-top:0}
+#freeMini:not([hidden]){margin-bottom:12px}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;min-height:32px}
+#qTotals{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}#qTotals b{color:var(--ink);font-weight:600}
+.qbtns{display:flex;gap:6px}.qbtns .lkbtn{margin:0}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qtile{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:4px;min-height:58px;padding:8px 10px;border:0;border-radius:12px;background:var(--surface2);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:background .15s}
+.qtile:active{background:var(--tint)}
+.qtile .qr{display:flex;align-items:center;justify-content:space-between;min-height:20px}.qtile .qi{font-size:18px;line-height:1}.qtile .qa{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
+.qtile .qn{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.qtile.ok{background:var(--good-bg)}
+.qtile.qother{background:var(--accent);color:var(--accent-ink);align-items:center;justify-content:center}.qtile.qother .qn{font-size:15px;text-align:center}
+.qgrid.edit .qtile:not(.qother){outline:1.5px dashed var(--line);outline-offset:-2px}
+.qgrid.edit .qtile::after{content:"✎";position:absolute;bottom:6px;right:8px;font-size:11px;color:var(--muted)}.qgrid.edit .qtile.qother::after{content:none}
+.qfoot{margin-top:8px;text-align:right}.qfoot .lkbtn{margin:0;background:transparent;color:var(--muted)}
+.undobar{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom) + 74px);transform:translateY(20px);opacity:0;pointer-events:none;z-index:55;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:10px 12px 10px 16px;border-radius:14px;background:rgba(40,40,42,.96);color:#fff;font-size:15px;box-shadow:0 8px 28px rgba(0,0,0,.3);transition:opacity .2s,transform .2s}
+.undobar.show{opacity:1;transform:none;pointer-events:auto}.undobar.bad{background:rgba(160,30,30,.96)}
+.undobar small{display:block;font-size:12px;opacity:.8}.undobar button{white-space:nowrap;border:0;background:transparent;color:#6cb6ff;font:inherit;font-weight:600;padding:6px 8px;cursor:pointer}
 .pgrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;padding:9px 0;text-align:left;cursor:pointer;min-height:44px}
 .pgrow+.pgrow{border-top:.5px solid var(--line)}
 .pgl{width:72px;flex:none;color:var(--muted);font-size:14px}.pgrow .bar{flex:1;margin:0;height:8px}.pgv{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
@@ -374,7 +388,9 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
         <div class="fbig" id="freeMiniNum"></div>
         <p class="msg" id="freeMiniSub" style="margin:4px 0 0"></p>
       </div>
-      <div class="homebtns"><button class="btn grow" id="openEntry">＋ 记一笔</button><button class="btn ghost grow" id="openHist">明细</button></div>
+      <div class="qhead"><span id="qTotals"></span><span class="qbtns"><button class="lkbtn" id="openHist">明细</button><button class="lkbtn" id="qEdit">编辑</button></span></div>
+      <div class="qgrid" id="qGrid"></div>
+      <div class="qfoot" id="qFoot" hidden><button class="lkbtn" id="qReset">恢复默认按钮</button></div>
       <button class="rowbtn homerow" id="openIns" data-pop="insightCard" hidden><span class="rbt">今日洞察</span><span class="rbsub" data-sub="ins"></span><span class="rbc" aria-hidden="true">›</span></button>
     </div>
     <div id="modCards"></div>
@@ -687,6 +703,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 <script src="js/timecard.js"></script>
 <script src="js/counters.js"></script>
 <script src="js/progress.js"></script>
+<script src="js/quick.js"></script>
 <script src="js/init.js"></script>
 </body>
 </html>
