@@ -188,7 +188,7 @@ function syncNow(){
       if(sendSet){if(JSON.stringify(S.set)===snap)S.setDirty=false}
       else if(!S.setDirty&&res.settings){for(var k in res.settings)S.set[k]=res.settings[k]}
       var d=new Date();lastOk=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
-      lastErr="";ok=true;save();PL.emit("synced");PL.emit("data");tab(cur);
+      lastErr="";ok=true;save();PL.emit("synced");PL.emit("data");refreshView();
     })
     .catch(function(e){lastErr=String(e&&e.message||e)})
     .then(function(){
@@ -220,6 +220,15 @@ function tab(t){
   drawSubnav();
   PL.emit("show:"+t);if(t==="set")settingsView();
   window.scrollTo(0,0);
+}
+/* after a sync: redraw what is on screen with the new data - never jump to the top, never reset a page that is in use.
+   (opening a page, tab(), scrolls to the top and starts it afresh; that is for tapping a tab, not for a sync finishing a few seconds later.)
+   The module pages (打卡, 计数器, 进度) redraw themselves on "data"; the money pages and the home page redraw on "show:". */
+var REDRAW_ON_SYNC={log:1,sum:1,debt:1,save:1,think:1,set:1};
+function refreshView(){
+  var y=window.scrollY;
+  if(REDRAW_ON_SYNC[cur]){PL.emit("show:"+cur);if(cur==="set")settingsView()}
+  if(window.scrollY!==y)window.scrollTo(0,y);
 }
 $("nav").addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("button[data-g]");if(!b)return;
