@@ -146,7 +146,23 @@ function budgetWarnText(rows){
 function budgetWarnHtml(rows){
   return rows.map(function(r){return tl(r.state==="over"?"⚠️ 超预算：{0} 本月会到 <b>{1} / {2}（{3}%）</b>":"⚠️ 快到预算：{0} 本月会到 <b>{1} / {2}（{3}%）</b>",esc(r.label),rm0(r.used),rm0(r.b),Math.round(r.pct))}).join("<br>");
 }
+/* the amounts this item was bought for before, newest first - tap one to fill the amount (the memory is the expenses already recorded) */
+function amtHistory(item){
+  var k=String(item||"").trim().toLowerCase(),seen={},out=[];if(!k)return out;
+  spent().slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id}).forEach(function(x){
+    if(out.length>=4||String(x.item).trim().toLowerCase()!==k||!(x.amt>0))return;
+    var key=Number(x.amt).toFixed(2);if(!seen[key]){seen[key]=1;out.push(key)}
+  });
+  return out;
+}
+function histView(){
+  var l=amtHistory($("fi").value),row=$("amtHistRow"),cur=parseFloat($("fa").value);
+  row.hidden=!l.length;
+  var html=l.map(function(v){return '<button type="button" class="chip" data-ah="'+v+'"'+(cur>0&&Math.abs(cur-Number(v))<0.005?' style="background:var(--tint);color:var(--accent);font-weight:600"':'')+'>'+v+'</button>'}).join("");
+  if(row._h!==html){row._h=html;$("amtHist").innerHTML=html}
+}
 function hint(){
+  histView();
   var a=parseFloat($("fa").value),c=$("fc").value,h=$("liveHint"),parts=[],bad=false;
   if(!(a>0)){h.hidden=true;return}
   if(AVOID[c]){
@@ -160,6 +176,8 @@ function hint(){
   h.hidden=false;h.className="hint"+(bad?" bad":"");h.innerHTML=parts.join("<br>");
 }
 $("fa").addEventListener("input",hint);$("fc").addEventListener("change",hint);
+$("fi").addEventListener("input",histView);
+$("amtHist").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-ah]");if(!b)return;$("fa").value=b.getAttribute("data-ah");hint();$("add").focus()});
 var editId=null,convId=null;     /* convId: a skipped purchase that turned into a real one - saving the entry removes the skip */
 function startConvert(r){
   editId=null;convId=String(r.id);$("shEntryTitle").textContent="还是买了";

@@ -739,6 +739,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--tint)}
             <div class="grid">
         <div><label for="fd">日期</label><input id="fd" type="date"></div>
         <div><label for="fa">金额 (RM)</label><input id="fa" type="text" inputmode="numeric" data-cents autocomplete="off" placeholder="0.00"></div>
+        <div class="full" id="amtHistRow" hidden><small class="msg" style="display:block;margin:0 0 6px">最近用过的金额</small><div class="chips" id="amtHist"></div></div>
         <div class="full"><label for="fi">项目</label><input id="fi" type="text" placeholder="例如：烟、午餐、Toll" maxlength="60"></div>
         <div class="full"><label for="fc">分类</label><select id="fc"></select></div>
       </div>
