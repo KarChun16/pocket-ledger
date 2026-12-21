@@ -413,7 +413,7 @@ function homeOrder(){
 }
 /* the home page shows one category at a time (钱 / 时间 / 计数); swipe left or right, or tap the switch at the top */
 var HOME_CATS=[{id:"money",label:"钱"},{id:"time",label:"时间"},{id:"count",label:"计数器"},{id:"fit",label:"运动"}];
-var HOME_CAT_OF={tcHome:"time",ctrHome:"count",wkHome:"fit",bdHome:"fit"};
+var HOME_CAT_OF={tcHome:"time",ctrHome:"count",wkHome:"fit",bdHome:"fit",slHome:"fit"};
 function homeCatOf(id){return HOME_CAT_OF[id]||"money"}
 function homeCat(){return localStorage.getItem("pocketledger.homecat")||"money"}
 function applyHome(){
