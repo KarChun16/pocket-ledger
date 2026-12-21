@@ -212,6 +212,7 @@ function drawSubnav(){
     sn.innerHTML=g.pages.map(function(p){return '<button role="tab" data-t="'+p+'" aria-selected="'+(p===cur)+'">'+esc(PAGE_LABEL[p]||p)+'</button>'}).join("");
   }else{sn.hidden=true;sn.innerHTML=""}
 }
+function motion(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);el.addEventListener("animationend",function f(e){if(e.target!==el)return;el.classList.remove(cls);el.removeEventListener("animationend",f)})}
 function tab(t){
   var g=groupOf(t);
   cur=t;lastIn[g.id]=t;
@@ -220,6 +221,7 @@ function tab(t){
   drawSubnav();
   PL.emit("show:"+t);if(t==="set")settingsView();
   window.scrollTo(0,0);
+  motion($("p-"+t),"pg-in");
 }
 /* after a sync: redraw what is on screen with the new data - never jump to the top, never reset a page that is in use.
    (opening a page, tab(), scrolls to the top and starts it afresh; that is for tapping a tab, not for a sync finishing a few seconds later.)
@@ -403,8 +405,10 @@ function applyHome(){
   PL._homeCats=cats.map(function(c){return c.id});PL._homeCur=cur;
 }
 function setHomeCat(id){
+  var c=PL._homeCats||[],dir=c.indexOf(id)>=c.indexOf(PL._homeCur)?"cat-next":"cat-prev";
   try{localStorage.setItem("pocketledger.homecat",id)}catch(e){}
   applyHome();window.scrollTo(0,0);
+  homeOrder().forEach(function(i){var el=$(i);if(el&&el.offsetParent!==null)motion(el,dir)});
 }
 (function(){
   var sec=$("p-log"),bar=document.createElement("div");bar.className="seg";bar.id="homeCats";bar.hidden=true;
@@ -460,4 +464,22 @@ function drawHomeSet(){
     saveHomePrefs(p);applyHome();drawHomeSet();refreshPops();
   });
   PL.on("init",function(){applyHome();drawHomeSet()});
+})();
+
+
+/* a number that changes gives a small bump (counter values, the quick-entry totals) */
+(function(){
+  var last={};
+  function scan(){
+    var els=document.querySelectorAll("#qTotals b,[data-cid] .cv,[data-copen] .cv");
+    Array.prototype.forEach.call(els,function(el,i){
+      var host=el.closest("[data-cid],[data-copen]"),k=(el.closest("#ctrHome")?"h":el.closest("#ctrOvRows")?"o":"q")+":"+(host?(host.getAttribute("data-cid")||host.getAttribute("data-copen")):i),v=el.textContent;
+      if(k in last&&last[k]!==v)motion(el,"bump");last[k]=v;
+    });
+  }
+  var t=null;function later(){clearTimeout(t);t=setTimeout(scan,30)}
+  PL.on("init",function(){
+    scan();
+    ["qTotals","ctrHome","ctrOvRows"].forEach(function(id){var n=$(id);if(n)new MutationObserver(later).observe(n,{childList:true,subtree:true,characterData:true})});
+  });
 })();
