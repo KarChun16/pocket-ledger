@@ -221,8 +221,31 @@ function tab(t){
   drawSubnav();
   PL.emit("show:"+t);if(t==="set")settingsView();
   window.scrollTo(0,0);
-  motion($("p-"+t),"pg-in");
+  motion($("p-"+t),"pg-in");if(slideDir){motion($("p-"+t),slideDir);slideDir=""}
 }
+var slideDir="";
+/* swipe left / right on the money and time pages moves to the next / previous page of the same group (same pages as the switch under the header) */
+(function(){
+  var x0=0,y0=0,t0=0,ok=false;
+  function blocked(el){
+    for(var n=el;n&&n!==document.body;n=n.parentElement){
+      if(n.matches&&n.matches("input,textarea,select,.qgrid.edit"))return true;
+      if(n.scrollWidth>n.clientWidth+4){var o=getComputedStyle(n).overflowX;if(o==="auto"||o==="scroll")return true}
+    }return false;
+  }
+  document.addEventListener("touchstart",function(e){
+    var t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();
+    ok=e.touches.length===1&&cur!=="log"&&!document.body.classList.contains("sheet-open")&&!blocked(e.target);
+  },{passive:true});
+  document.addEventListener("touchend",function(e){
+    if(!ok)return;ok=false;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-t0>800)return;
+    var g=groupOf(cur);if(g.pages.length<2)return;
+    var i=g.pages.indexOf(cur),j=i+(dx<0?1:-1);
+    if(j<0||j>=g.pages.length)return;
+    slideDir=dx<0?"pg-next":"pg-prev";tab(g.pages[j]);
+  },{passive:true});
+})();
 /* after a sync: redraw what is on screen with the new data - never jump to the top, never reset a page that is in use.
    (opening a page, tab(), scrolls to the top and starts it afresh; that is for tapping a tab, not for a sync finishing a few seconds later.)
    The module pages (打卡, 计数器, 进度) redraw themselves on "data"; the money pages and the home page redraw on "show:". */

@@ -390,6 +390,8 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .pg-in>*:nth-child(2){animation-delay:.03s}.pg-in>*:nth-child(3){animation-delay:.06s}.pg-in>*:nth-child(4){animation-delay:.09s}.pg-in>*:nth-child(5){animation-delay:.12s}.pg-in>*:nth-child(n+6){animation-delay:.15s}
 @keyframes pgin{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pg-next{animation:catnext .34s var(--ease) backwards}.pg-prev{animation:catprev .34s var(--ease) backwards}
+.pg-next>.card,.pg-prev>.card,.pg-next>.rowbtn,.pg-prev>.rowbtn{animation:none}
 /* home categories slide the way you swipe */
 .cat-next{animation:catnext .36s var(--ease) backwards}.cat-prev{animation:catprev .36s var(--ease) backwards}
 @keyframes catnext{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
