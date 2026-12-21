@@ -365,7 +365,7 @@ function debtItem(d){
   var pays=d.pays.map(function(q){
     return '<div class="prow"><span class="d">'+q.date+'</span><span class="n">'+esc(q.item)+(fx?'<small class="msg"> '+rm(q.rm)+' × '+q.rate+' = '+cm(d.cur,q.native)+'</small>':'')+'</span><span class="amt">'+(fx?cm(d.cur,q.native):rm(q.rm))+'</span><button class="x" data-pdel="'+q.id+'" aria-label="删除这笔">×</button></div>';
   }).join("");
-  var inputs='<div><label>'+(fx?'付了多少 RM':'金额 (RM)')+'</label><input type="number" inputmode="decimal" step="0.01" min="0" data-pamt placeholder="0.00"></div>'+
+  var inputs='<div><label>'+(fx?'付了多少 RM':'金额 (RM)')+'</label><input type="text" inputmode="numeric" data-cents autocomplete="off" data-pamt placeholder="0.00"></div>'+
     (fx?'<div><label>'+tl("汇率（1 RM = ? {0}）",d.cur)+'</label><input type="number" inputmode="decimal" step="0.0001" min="0" data-prate value="'+(d.rate||"")+'" placeholder="例如 7.89"></div>':'')+
     '<div'+(fx?' class="full"':'')+'><label>日期</label><input type="date" data-pdate value="'+today()+'"></div>';
   return '<details class="debt" data-did="'+d.id+'"'+(openDebts[d.id]?" open":"")+'><summary><div class="m"><b>'+esc(d.name)+'</b><span class="st '+st.c+'">'+st.t+'</span></div><div class="amt">'+(d.settled?cm(d.cur,d.principal):cm(d.cur,d.left))+(fx&&!d.settled&&d.leftRM!==null?'<small class="msg" style="display:block;text-align:right;margin:0">≈ '+rm0(d.leftRM)+'</small>':'')+'</div></summary>'+

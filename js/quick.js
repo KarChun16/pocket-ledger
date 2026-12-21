@@ -101,7 +101,7 @@ function openEdit(i){
   PL.popTitle("quickEdit","按钮","⚡");
   $("quickEditBody").innerHTML='<div class="grid"><div><label for="qeIcon">'+esc(tl("图标（一个表情）"))+'</label><input id="qeIcon" maxlength="4" value="'+esc(t.icon||"")+'"></div>'+
     '<div><label for="qeName">'+esc(tl("名称"))+'</label><input id="qeName" maxlength="24" value="'+esc(t.name)+'"></div>'+
-    '<div><label for="qeAmt">'+esc(tl("金额 (RM)，留空 = 每次问"))+'</label><input id="qeAmt" type="number" inputmode="decimal" min="0" step="any" value="'+(amtOf(t)>0?amtOf(t):"")+'"></div>'+
+    '<div><label for="qeAmt">'+esc(tl("金额 (RM)，留空 = 每次问"))+'</label><input id="qeAmt" type="text" inputmode="numeric" data-cents autocomplete="off" value="'+(amtOf(t)>0?amtOf(t):"")+'"></div>'+
     '<div><label for="qeCat">'+esc(tl("分类"))+'</label><select id="qeCat">'+catOptions(t.cat)+'</select></div></div>'+
     '<div class="row" style="margin-top:14px"><button class="btn grow" id="qeSave">'+esc(tl(isNew?"添加":"保存"))+'</button>'+(isNew?"":'<button class="btn ghost" id="qeLeft" aria-label="'+esc(tl("往前移"))+'"'+(i===0?" disabled":"")+'>←</button><button class="btn ghost" id="qeRight" aria-label="'+esc(tl("往后移"))+'"'+(i===l.length-1?" disabled":"")+'>→</button>')+'</div>'+
     (isNew?"":'<div class="row" style="margin-top:10px"><button class="btn ghost grow" id="qeDel">'+esc(tl("删除这个按钮"))+'</button></div>')+'<div class="msg" id="qeMsg"></div>';

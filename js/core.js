@@ -506,3 +506,33 @@ function drawHomeSet(){
     ["qTotals","ctrHome","ctrOvRows"].forEach(function(id){var n=$(id);if(n)new MutationObserver(later).observe(n,{childList:true,subtree:true,characterData:true})});
   });
 })();
+
+
+/* RM amounts are typed to the cent: type 1120 and it reads 11.20 (no decimal point to find on the keypad).
+   Fields marked data-cents do this while someone types. It can be switched off in 更多 → 金额输入 (then the keypad has a point again). */
+function centsOn(){try{return localStorage.getItem("pocketledger.cents")!=="off"}catch(e){return true}}
+(function(){
+  document.addEventListener("input",function(e){
+    var t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute("data-cents")||!e.inputType||e.inputType.indexOf("Paste")>=0||!centsOn())return;
+    var d=String(t.value).replace(/\D/g,"").replace(/^0+/,"").slice(0,10);
+    if(!d){t.value="";return}
+    while(d.length<3)d="0"+d;
+    t.value=d.slice(0,-2)+"."+d.slice(-2);
+  });
+  document.addEventListener("focusin",function(e){
+    var t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute("data-cents"))return;
+    var on=centsOn();t.setAttribute("inputmode",on?"numeric":"decimal");
+    if(on&&t.value!==""){var n=Number(t.value);if(isFinite(n)&&n>=0)t.value=n.toFixed(2)}     /* a value filled in for you (an old expense) shows its two decimals, so backspace works on cents */
+  });
+})();
+PL.module({
+  id:"inputset",
+  title:"金额输入",
+  settings:[{id:"inputSet",label:"金额输入",sub:function(){return tl(centsOn()?"按分输入":"用小数点")},
+    html:'<div class="card" id="inputSet"><h2>金额输入</h2><label class="chk"><input type="checkbox" id="centsOn">按分输入：打 1120 就是 11.20，键盘上不用找小数点</label><p class="msg">用在记账、一键按钮的金额、还款和固定支出的金额。关掉后金额栏恢复成带小数点的键盘。</p></div>'}],
+  init:function(){
+    var c=$("centsOn");c.checked=centsOn();
+    c.addEventListener("change",function(){try{if(c.checked)localStorage.removeItem("pocketledger.cents");else localStorage.setItem("pocketledger.cents","off")}catch(e){}refreshPops()});
+  },
+  en:{exact:{"金额输入":"Amount entry","按分输入":"Cents","用小数点":"Decimal point","按分输入：打 1120 就是 11.20，键盘上不用找小数点":"Type to the cent: 1120 reads 11.20 - no decimal point on the keypad","用在记账、一键按钮的金额、还款和固定支出的金额。关掉后金额栏恢复成带小数点的键盘。":"Used for expense, quick-button, repayment and recurring amounts. Switched off, the amount fields go back to a keypad with a decimal point."}}
+});

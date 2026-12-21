@@ -672,7 +672,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--tint)}
       <p class="msg" id="recTotal"></p>
       <div class="grid" style="margin-top:12px">
         <div class="full"><label for="rn">名称</label><input id="rn" type="text" maxlength="60" placeholder="例如：房租、网费、Netflix"></div>
-        <div><label for="ra">金额 (RM)</label><input id="ra" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
+        <div><label for="ra">金额 (RM)</label><input id="ra" type="text" inputmode="numeric" data-cents autocomplete="off" placeholder="0.00"></div>
         <div><label for="rd">每月几号</label><input id="rd" type="number" inputmode="numeric" min="1" max="31" value="1"></div>
         <div class="full"><label for="rc">分类</label><select id="rc"></select></div>
         <div class="full"><label for="rs">从哪个月开始（格式 2026-11）</label><input id="rs" type="month" placeholder="2026-11"></div>
@@ -738,7 +738,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--tint)}
     <div class="shbody">
             <div class="grid">
         <div><label for="fd">日期</label><input id="fd" type="date"></div>
-        <div><label for="fa">金额 (RM)</label><input id="fa" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
+        <div><label for="fa">金额 (RM)</label><input id="fa" type="text" inputmode="numeric" data-cents autocomplete="off" placeholder="0.00"></div>
         <div class="full"><label for="fi">项目</label><input id="fi" type="text" placeholder="例如：烟、午餐、Toll" maxlength="60"></div>
         <div class="full"><label for="fc">分类</label><select id="fc"></select></div>
       </div>
