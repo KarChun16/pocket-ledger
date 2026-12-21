@@ -41,6 +41,48 @@ function stats(){
   return {week:week,weekMin:sum(wk),weekN:wk.length,streak:streak(m),moMin:sum(mo),moN:mo.length,moKm:km(mo),mo:mo,goal:cfg().goal,m:m};
 }
 
+
+/* ================= the week plan =================
+   mod "plancfg"  {id: PLAN_ID, extra {d:["L","C","L","C","L","C","R"] (Monday..Sunday: L strength, C cardio, R rest), a: cardio minutes from, b: to}} */
+var PLAN_ID=396000000000000;
+var DEF_PLAN={d:["L","C","L","C","L","C","R"],a:30,b:40};
+function plan(){
+  var r=PL.rec.get(PLAN_ID),x=r?X(r):{},d=Array.isArray(x.d)&&x.d.length===7?x.d:DEF_PLAN.d;
+  return {d:d.map(function(k){return k==="L"||k==="C"?k:"R"}),a:x.a>0?x.a:DEF_PLAN.a,b:x.b>0?x.b:DEF_PLAN.b};
+}
+function savePlan(pl){
+  var r=PL.rec.get(PLAN_ID),x={d:pl.d,a:pl.a,b:pl.b};
+  if(r)PL.rec.update(PLAN_ID,{extra:x});else PL.rec.add({id:PLAN_ID,mod:"plancfg",text:"plan",extra:x});
+}
+function dow(date){return (new Date(date+"T00:00:00").getDay()+6)%7}          /* Monday = 0 */
+function kindOn(date,pl){return (pl||plan()).d[dow(date)]}
+function doneOn(date,kind,m){
+  var rows=(m||byDate())[date]||[];
+  if(kind==="L")return rows.some(function(r){return r.text==="lift"});
+  if(kind==="C")return rows.some(function(r){return r.text!=="lift"&&r.val>0});
+  return false;
+}
+function planName(kind,pl){return kind==="L"?tl("力量训练"):kind==="C"?tl("有氧 {0}–{1} 分钟",pl.a,pl.b):tl("休息")}
+function planIcon(kind){return kind==="L"?"💪":kind==="C"?"🏃":"😴"}
+/* today: what the plan says, and whether it is done */
+function todayHtml(m){
+  var pl=plan(),t=today(),k=kindOn(t,pl),done=doneOn(t,k,m),name=planName(k,pl);
+  if(k==="L"){
+    var rows=(m[t]||[]).filter(function(r){return r.text==="lift"}),rt=rows.length?X(rows[rows.length-1]).t:nextT();
+    if(rt)name+=" · "+tl("{0} 套",rt);
+  }
+  return '<div class="wkplan'+(done?" done":"")+(k==="R"?" rest":"")+'"><span class="wkpi">'+(done?"✅":planIcon(k))+'</span><div class="wkpt"><small>'+esc(tl("今天的计划"))+'</small><b>'+esc(name)+'</b></div>'+
+    (k==="R"?'':done?'<span class="wkok">'+esc(tl("已完成"))+'</span>':'<button class="btn small" data-wkplan="'+k+'">'+esc(tl("开始"))+'</button>')+'</div>';
+}
+function planCard(m){
+  var pl=plan(),t=today(),w0=monday(t);
+  return '<div class="card"><h2>'+esc(tl("一周计划"))+'</h2><div id="wkPlanRows">'+pl.d.map(function(k,i){
+    var date=addDays(w0,i),done=doneOn(date,k,m),st=k==="R"?"":done?'<span class="wkok">✓</span>':date<t?'<span class="wkmiss">'+esc(tl("没练"))+'</span>':date===t?'<span class="wknow">'+esc(tl("今天"))+'</span>':'';
+    return '<div class="wkprow"><b>'+(LANG==="en"?["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]:"周"+DAYS_ZH[i])+'</b><div class="seg" data-wkpd="'+i+'">'+[["L","力量"],["C","有氧"],["R","休息"]].map(function(o){return '<button data-wkpk="'+o[0]+'" aria-pressed="'+(k===o[0])+'">'+esc(tl(o[1]))+'</button>'}).join("")+'</div><span class="wkps">'+st+'</span></div>';
+  }).join("")+'</div><div class="grid" style="margin-top:12px"><div><label for="wkCa">'+esc(tl("有氧：最少（分钟）"))+'</label><input type="number" inputmode="numeric" min="5" id="wkCa" value="'+pl.a+'"></div><div><label for="wkCb">'+esc(tl("有氧：最多（分钟）"))+'</label><input type="number" inputmode="numeric" min="5" id="wkCb" value="'+pl.b+'"></div></div>'+
+    '<p class="msg">'+esc(tl("力量日会按上一次做的是哪一套自动轮流 A / B。过了当天没做的会标灰色「没练」，没有关系，下次接着做就好。"))+'</p></div>';
+}
+
 /* ---- timer ---- */
 function timer(){try{var x=JSON.parse(localStorage.getItem(TKEY)||"null");return x&&x.t0?x:null}catch(e){return null}}
 function setTimer(x){try{if(x)localStorage.setItem(TKEY,JSON.stringify(x));else localStorage.removeItem(TKEY)}catch(e){}}
@@ -64,9 +106,10 @@ function ring(st,size){
 }
 var DAYS_ZH=["一","二","三","四","五","六","日"],DAYS_EN=["M","T","W","T","F","S","S"];
 function weekStrip(st){
-  var t=today();
+  var t=today(),pl=plan();
   return '<div class="wkweek">'+st.week.map(function(d,i){
-    return '<div class="wkd'+(d.min?" on":"")+(d.date===t?" now":"")+(d.date>t?" fut":"")+'"><small>'+(LANG==="en"?DAYS_EN[i]:DAYS_ZH[i])+'</small><i>'+(d.min?(d.min>=100?"✓":Math.round(d.min)):"")+'</i></div>';
+    var k=pl.d[i],miss=!d.min&&k!=="R"&&d.date<t&&!doneOn(d.date,k,st.m);
+    return '<div class="wkd'+(d.min?" on":"")+(d.date===t?" now":"")+(d.date>t?" fut":"")+(miss?" miss":"")+(k==="R"&&!d.min?" restd":"")+'"><small>'+(LANG==="en"?DAYS_EN[i]:DAYS_ZH[i])+'</small><i>'+(d.min?(d.min>=100?"✓":Math.round(d.min)):miss?esc(tl("没练")):"")+'</i></div>';
   }).join("")+'</div>';
 }
 function statRow(st){
@@ -80,7 +123,7 @@ function tilesHtml(){
 function drawHome(el){
   var st=stats();
   var html='<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0;font-size:13px;font-weight:600;color:var(--muted)">'+esc(tl("本周运动"))+'</h2><button class="lkbtn" id="wkAll" style="margin:0">'+esc(tl("全部 ›"))+'</button></div>'+
-    timerHtml()+'<div class="wkhero">'+ring(st,92)+'<div class="wkside">'+statRow(st)+'</div></div>'+weekStrip(st)+tilesHtml();
+    timerHtml()+todayHtml(st.m)+'<div class="wkhero">'+ring(st,92)+'<div class="wkside">'+statRow(st)+'</div></div>'+weekStrip(st)+tilesHtml();
   if(el._h!==html||!el.firstChild){var y=window.scrollY;el.innerHTML=html;el._h=html;if(window.scrollY!==y)window.scrollTo(0,y)}
 }
 
@@ -101,8 +144,11 @@ function recordsHtml(all){
 }
 function drawPage(){
   var el=$("wkPage");if(!el)return;
+  var ae=document.activeElement;                                      /* never redraw under a field that is being typed in: wait until the focus leaves the fields */
+  if(ae&&ae.tagName==="INPUT"&&el.contains(ae)){el._pend=1;return}
+  el._pend=0;
   var st=stats(),all=sessions(),h="";
-  h+='<div class="card wkpagehero">'+timerHtml()+'<div class="wkhero big">'+ring(st,128)+'<div class="wkside"><small class="wkcap">'+esc(tl("本周分钟 / 目标"))+'</small>'+statRow(st)+'</div></div>'+weekStrip(st)+'</div>';
+  h+='<div class="card wkpagehero">'+timerHtml()+todayHtml(st.m)+'<div class="wkhero big">'+ring(st,128)+'<div class="wkside"><small class="wkcap">'+esc(tl("本周分钟 / 目标"))+'</small>'+statRow(st)+'</div></div>'+weekStrip(st)+'</div>';
   h+='<div class="card">'+tilesHtml()+'</div>';
   /* last 7 days */
   var mx=1;st.week.forEach(function(d){if(d.min>mx)mx=d.min});
@@ -119,6 +165,7 @@ function drawPage(){
   h+='</div>';
   /* records */
   if(all.length)h+='<div class="card"><h2>'+esc(tl("个人纪录"))+'</h2>'+recordsHtml(all)+'</div>';
+  h+=planCard(st.m);
   h+=liftSection();
   /* history */
   var rows=all.slice().reverse(),shown=rows.slice(0,limit),lastD="";
@@ -380,6 +427,8 @@ function liftSection(){
 function click(e){
   var b=e.target.closest&&e.target.closest("button");if(!b)return;
   if(b.hasAttribute("data-wkadd")){var ty=b.getAttribute("data-wkadd")||"run";if(ty==="lift")openLift();else openForm({type:ty})}
+  else if(b.hasAttribute("data-wkplan")){if(b.getAttribute("data-wkplan")==="L")openLift();else openForm({type:"run"})}
+  else if(b.hasAttribute("data-wkpk")){var pd=b.parentNode.getAttribute("data-wkpd"),pl2=plan();pl2.d[pd]=b.getAttribute("data-wkpk");savePlan(pl2)}
   else if(b.hasAttribute("data-lfex"))openEx(b.getAttribute("data-lfex"));
   else if(b.hasAttribute("data-wkstop"))stopTimer();
   else if(b.hasAttribute("data-wkdrop")){setTimer(null);PL.emit("data")}
@@ -400,9 +449,16 @@ PL.module({
     PL.on("data",function(){var pg=$("p-workout");if(pg&&!pg.hidden)drawPage()});
     $("wkHome").addEventListener("click",click);
     $("p-workout").addEventListener("click",click);
+    $("wkPage").addEventListener("focusout",function(e){var n=e.relatedTarget;if(n&&n.tagName==="INPUT"&&this.contains(n))return;if(this._pend)setTimeout(drawPage,0)});
+    $("p-workout").addEventListener("change",function(e){
+      if(e.target.id!=="wkCa"&&e.target.id!=="wkCb")return;
+      var a=Math.round(Number($("wkCa").value)),b=Math.round(Number($("wkCb").value)),pl=plan();
+      if(a>=5)pl.a=a;if(b>=5)pl.b=b;if(pl.b<pl.a)pl.b=pl.a;
+      setTimeout(function(){savePlan(pl)},0);                       /* after the focus has moved on, so the page is not redrawn under the next field */
+    });
   },
   en:{
-    exact:{"背包深蹲": "Backpack squat", "背包单手划船（每边）": "One-arm backpack row (each side)", "背包罗马尼亚硬拉": "Backpack Romanian deadlift", "派克俯卧撑": "Pike push-up", "背包双手划船": "Two-hand backpack row", "桌子": "Table", "地上": "Floor", "脚放椅子": "Feet on chair", "双腿": "Both legs", "单腿": "Single leg", "普通": "Normal", "后脚放椅子": "Rear foot on chair", "kg（可空）": "kg (optional)", "模板太长了，减少动作或变化式": "Template too long - fewer exercises or variations","力量训练": "Strength", "高脚杯深蹲": "Goblet squat", "俯卧撑": "Push-ups", "单手哑铃划船（每边）": "One-arm dumbbell row (each side)", "哑铃罗马尼亚硬拉": "Dumbbell Romanian deadlift", "平板支撑": "Plank", "分腿蹲（每边）": "Split squat (each side)", "哑铃肩推": "Dumbbell shoulder press", "高位下拉或弹力带划船": "Lat pulldown or band row", "臀桥": "Glute bridge", "死虫式（每边）": "Dead bug (each side)", "秒": "sec", "次数": "Reps", "完成这一组": "Mark set done", "＋ 加一组": "+ Add set", "模板（每行一个动作：名称 组数×次数，计时的动作后面加 秒，变化式写 [a/b]）": "Template (one exercise per line: name sets×reps, add s or sec after a timed exercise, variations in [a/b])", "保存模板": "Save template", "恢复默认": "Restore default", "返回训练": "Back to workout", "改模板": "Edit template", "完成训练": "Finish workout", "至少要有一个动作": "Add at least one exercise", "已保存模板": "Template saved", "先点 ✓ 勾上做完的组": "Tick ✓ the sets you finished", "记录两次以上才会画出折线图。": "The chart appears after two or more sessions.", "重量折线图": "Weight chart", "最重": "Heaviest", "最长（秒）": "Longest (sec)", "单组最多": "Most in a set", "训练次数": "Sessions", "最近几次": "Recent sessions","运动":"Workout","跑步":"Run","步行":"Walk","健身":"Gym","骑车":"Cycling","游泳":"Swim","羽毛球":"Badminton","足球":"Football","拉伸":"Stretching","其他":"Other",
+    exact:{"今天的计划": "Today's plan", "已完成": "Done", "开始": "Start", "休息": "Rest", "一周计划": "Week plan", "没练": "Skipped", "力量": "Strength", "有氧": "Cardio", "有氧：最少（分钟）": "Cardio: from (minutes)", "有氧：最多（分钟）": "Cardio: to (minutes)", "力量日会按上一次做的是哪一套自动轮流 A / B。过了当天没做的会标灰色「没练」，没有关系，下次接着做就好。": "Strength days alternate A / B automatically, following the last one you did. A planned day that passed without a session is greyed as \"Skipped\" - no problem, just carry on.","背包深蹲": "Backpack squat", "背包单手划船（每边）": "One-arm backpack row (each side)", "背包罗马尼亚硬拉": "Backpack Romanian deadlift", "派克俯卧撑": "Pike push-up", "背包双手划船": "Two-hand backpack row", "桌子": "Table", "地上": "Floor", "脚放椅子": "Feet on chair", "双腿": "Both legs", "单腿": "Single leg", "普通": "Normal", "后脚放椅子": "Rear foot on chair", "kg（可空）": "kg (optional)", "模板太长了，减少动作或变化式": "Template too long - fewer exercises or variations","力量训练": "Strength", "高脚杯深蹲": "Goblet squat", "俯卧撑": "Push-ups", "单手哑铃划船（每边）": "One-arm dumbbell row (each side)", "哑铃罗马尼亚硬拉": "Dumbbell Romanian deadlift", "平板支撑": "Plank", "分腿蹲（每边）": "Split squat (each side)", "哑铃肩推": "Dumbbell shoulder press", "高位下拉或弹力带划船": "Lat pulldown or band row", "臀桥": "Glute bridge", "死虫式（每边）": "Dead bug (each side)", "秒": "sec", "次数": "Reps", "完成这一组": "Mark set done", "＋ 加一组": "+ Add set", "模板（每行一个动作：名称 组数×次数，计时的动作后面加 秒，变化式写 [a/b]）": "Template (one exercise per line: name sets×reps, add s or sec after a timed exercise, variations in [a/b])", "保存模板": "Save template", "恢复默认": "Restore default", "返回训练": "Back to workout", "改模板": "Edit template", "完成训练": "Finish workout", "至少要有一个动作": "Add at least one exercise", "已保存模板": "Template saved", "先点 ✓ 勾上做完的组": "Tick ✓ the sets you finished", "记录两次以上才会画出折线图。": "The chart appears after two or more sessions.", "重量折线图": "Weight chart", "最重": "Heaviest", "最长（秒）": "Longest (sec)", "单组最多": "Most in a set", "训练次数": "Sessions", "最近几次": "Recent sessions","运动":"Workout","跑步":"Run","步行":"Walk","健身":"Gym","骑车":"Cycling","游泳":"Swim","羽毛球":"Badminton","足球":"Football","拉伸":"Stretching","其他":"Other",
       "轻松":"Easy","适中":"Moderate","吃力":"Hard","本周运动":"This week","全部 ›":"All ›","进行中":"In progress","结束":"Finish","放弃":"Discard","本周次数":"Sessions","连续天数":"Streak","本月分钟":"Month min",
       "＋ 记运动":"+ Log workout","记运动":"Log workout","修改运动":"Edit workout","时长（分钟）":"Duration (minutes)","距离 km（可不填）":"Distance km (optional)","强度":"Intensity","备注（可不填）":"Note (optional)",
       "改日期 / 时间":"Change date / time","日期":"Date","开始时间":"Start time","保存":"Save","保存修改":"Save changes","▶ 开始计时":"▶ Start timer","删除这次":"Delete this one","再点一次确认删除":"Tap again to delete","已删除":"Deleted",
@@ -410,7 +466,7 @@ PL.module({
       "本周分钟 / 目标":"Minutes this week / goal","本周":"This week","本月":"This month","次数":"Sessions","总时长":"Total time","总距离":"Distance","个人纪录":"Personal records","最长一次":"Longest","最远距离":"Farthest","最多的一周":"Best week",
       "历史":"History","还没有运动记录。点上面的按钮记一次，或者开始计时。":"No workouts yet. Tap a button above to log one, or start the timer.","显示更多":"Show more","每周目标":"Weekly goal","每周目标（分钟）":"Weekly goal (minutes)",
       "每周运动多少分钟，圆环按这个算。世界卫生组织建议成年人每周至少 150 分钟中等强度运动。":"Minutes of exercise per week - the ring follows this. The WHO suggests at least 150 minutes of moderate activity a week for adults.","今天":"Today","昨天":"Yesterday"},
-    tpl:{"{0} 套": "Routine {0}", "{0} 组": "{0} sets", "上次每组都做到了 {0}，这次可以加一点重量": "Every set last time reached {0} - try a little more weight", "上次每组都做到了 {0}，可以试试更难的版本": "Every set last time reached {0} - try a harder version", "看不懂这一行：{0}": "Can't read this line: {0}", "力量训练 {0} 套完成": "Strength - routine {0} done", "{0} 组 · 本周共 {1} 分钟": "{0} sets · {1} min this week", "🎉 新纪录：{0}": "🎉 New record: {0}", "最近 {0} kg · 纪录 {1} kg": "Latest {0} kg · record {1} kg", "{0} 次": "{0}×","{0} 分钟":"{0} min","{0} 小时":"{0} h","{0} 小时 {1} 分":"{0} h {1} min","{0}月{1}日":"{0}/{1}","{0} 次 · {1}":"{0}× · {1}","{0} +{1} 分钟":"{0} +{1} min","本周共 {0} 分钟":"{0} min this week","🎉 本周目标达成：{0} 分钟":"🎉 Weekly goal reached: {0} min","每周目标 {0} 分钟":"Weekly goal {0} min"}
+    tpl:{"有氧 {0}–{1} 分钟":"Cardio {0}–{1} min","{0} 套": "Routine {0}", "{0} 组": "{0} sets", "上次每组都做到了 {0}，这次可以加一点重量": "Every set last time reached {0} - try a little more weight", "上次每组都做到了 {0}，可以试试更难的版本": "Every set last time reached {0} - try a harder version", "看不懂这一行：{0}": "Can't read this line: {0}", "力量训练 {0} 套完成": "Strength - routine {0} done", "{0} 组 · 本周共 {1} 分钟": "{0} sets · {1} min this week", "🎉 新纪录：{0}": "🎉 New record: {0}", "最近 {0} kg · 纪录 {1} kg": "Latest {0} kg · record {1} kg", "{0} 次": "{0}×","{0} 分钟":"{0} min","{0} 小时":"{0} h","{0} 小时 {1} 分":"{0} h {1} min","{0}月{1}日":"{0}/{1}","{0} 次 · {1}":"{0}× · {1}","{0} +{1} 分钟":"{0} +{1} min","本周共 {0} 分钟":"{0} min this week","🎉 本周目标达成：{0} 分钟":"🎉 Weekly goal reached: {0} min","每周目标 {0} 分钟":"Weekly goal {0} min"}
   }
 });
 PL.workout={stats:stats,sessions:sessions,timer:timer};
