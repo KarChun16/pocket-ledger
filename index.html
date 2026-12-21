@@ -259,10 +259,11 @@ html.locked .wrap,html.locked .tabbar{visibility:hidden}
 .subnav[hidden]{display:none}
 .subnav button{flex:1;min-width:0;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:500;padding:7px 4px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .subnav button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-#p-log:not([hidden]){display:flex;flex-direction:column}
+#p-log:not([hidden]){display:flex;flex-direction:column;min-height:70vh}
 #modCards{display:contents}
 #p-log>.note{order:100}
-.home-off{display:none!important}
+.home-off,.home-cat-off{display:none!important}
+#homeCats{margin:0 0 12px}
 .vh{margin-left:4px}
 .sheet{position:fixed;inset:0;z-index:50;display:none}
 .sheet.on{display:block}
