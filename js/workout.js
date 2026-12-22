@@ -71,7 +71,7 @@ function todayHtml(m){
     var rows=(m[t]||[]).filter(function(r){return r.text==="lift"}),rt=rows.length?X(rows[rows.length-1]).t:nextT();
     if(rt)name+=" · "+tl("{0} 套",rt);
   }
-  return '<div class="wkplan'+(done?" done":"")+(k==="R"?" rest":"")+'"><span class="wkpi">'+(done?"✅":planIcon(k))+'</span><div class="wkpt"><small>'+esc(tl("今天的计划"))+'</small><b>'+esc(name)+'</b></div>'+
+  return '<div class="wkplan'+(done?" done":"")+(k==="R"?" rest":"")+'"><span class="wkpi">'+PL.icon(done?"✅":planIcon(k))+'</span><div class="wkpt"><small>'+esc(tl("今天的计划"))+'</small><b>'+esc(name)+'</b></div>'+
     (k==="R"?'':done?'<span class="wkok">'+esc(tl("已完成"))+'</span>':'<button class="btn small" data-wkplan="'+k+'">'+esc(tl("开始"))+'</button>')+'</div>';
 }
 function planCard(m){
@@ -90,7 +90,7 @@ function clock(ms){var s=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(s
 function timerHtml(){
   var t=timer();if(!t)return "";
   var ty=type(t.type);
-  return '<div class="wktimer"><span class="wkti">'+ty.icon+'</span><div class="wktx"><small>'+esc(tl("进行中"))+' · '+esc(tl(ty.name))+'</small><b data-wktick>'+clock(Date.now()-t.t0)+'</b></div><button class="btn small" data-wkstop>'+esc(tl("结束"))+'</button><button class="x" data-wkdrop aria-label="'+esc(tl("放弃"))+'">×</button></div>';
+  return '<div class="wktimer"><span class="wkti">'+PL.icon(ty.icon)+'</span><div class="wktx"><small>'+esc(tl("进行中"))+' · '+esc(tl(ty.name))+'</small><b data-wktick>'+clock(Date.now()-t.t0)+'</b></div><button class="btn small" data-wkstop>'+esc(tl("结束"))+'</button><button class="x" data-wkdrop aria-label="'+esc(tl("放弃"))+'">×</button></div>';
 }
 function tick(){
   var els=document.querySelectorAll("[data-wktick]"),t=timer();
@@ -116,7 +116,7 @@ function statRow(st){
   return '<div class="wkstats"><div><small>'+esc(tl("本周次数"))+'</small><b>'+st.weekN+'</b></div><div><small>'+esc(tl("连续天数"))+'</small><b>'+st.streak+'</b></div><div><small>'+esc(tl("本月分钟"))+'</small><b>'+num(st.moMin)+'</b></div></div>';
 }
 function tilesHtml(){
-  return '<div class="wkq">'+QUICK.map(function(id){var t=type(id);return '<button class="qtile" data-wkadd="'+id+'"><span class="qr"><span class="qi">'+t.icon+'</span></span><span class="qn">'+esc(tl(t.name))+'</span></button>'}).join("")+'<button class="qtile qother" data-wkadd="">'+esc(tl("＋ 记运动"))+'</button></div>';
+  return '<div class="wkq">'+QUICK.map(function(id){var t=type(id);return '<button class="qtile" data-wkadd="'+id+'"><span class="qr"><span class="qi">'+PL.icon(t.icon)+'</span></span><span class="qn">'+esc(tl(t.name))+'</span></button>'}).join("")+'<button class="qtile qother" data-wkadd="">'+esc(tl("＋ 记运动"))+'</button></div>';
 }
 
 /* ---- home card ---- */
@@ -153,14 +153,14 @@ function drawPage(){
   /* last 7 days */
   var mx=1;st.week.forEach(function(d){if(d.min>mx)mx=d.min});
   h+='<div class="card"><h2>'+esc(tl("本周"))+'</h2><div class="wchart">'+st.week.map(function(d,i){
-    return '<div class="wc"><small class="wv">'+(d.min?num(Math.round(d.min)):"")+'</small><div class="wb"><i style="height:'+(d.min/mx*100)+'%"></i></div><small>'+(LANG==="en"?DAYS_EN[i]:DAYS_ZH[i])+'</small></div>';
+    return '<div class="wc'+(d.date===today()?" now":"")+'"><small class="wv">'+(d.min?num(Math.round(d.min)):"")+'</small><div class="wb"><i style="height:'+(d.min/mx*100)+'%"></i></div><small>'+(LANG==="en"?DAYS_EN[i]:DAYS_ZH[i])+'</small></div>';
   }).join("")+'</div></div>';
   /* this month */
   h+='<div class="card"><h2>'+esc(tl("本月"))+'</h2><div class="stat"><div><small>'+esc(tl("次数"))+'</small><strong>'+st.moN+'</strong></div><div><small>'+esc(tl("总时长"))+'</small><strong>'+esc(hm(st.moMin))+'</strong></div><div><small>'+esc(tl("总距离"))+'</small><strong>'+num(st.moKm)+' km</strong></div></div>';
   var by={};st.mo.forEach(function(r){var b=by[r.text]=by[r.text]||{n:0,min:0};b.n++;b.min+=r.val});
   var ids=Object.keys(by).sort(function(a,b){return by[b].min-by[a].min}),top=ids.length?by[ids[0]].min:1;
   if(ids.length)h+='<div class="wkby">'+ids.map(function(id){var t=type(id),b=by[id];
-    return '<div class="wkbr"><span>'+t.icon+' '+esc(tl(t.name))+'</span><div class="bar"><i style="width:'+Math.max(4,b.min/top*100)+'%"></i></div><small>'+esc(tl("{0} 次 · {1}",b.n,hm(b.min)))+'</small></div>';
+    return '<div class="wkbr"><span>'+PL.icon(t.icon)+' '+esc(tl(t.name))+'</span><div class="bar"><i style="width:'+Math.max(4,b.min/top*100)+'%"></i></div><small>'+esc(tl("{0} 次 · {1}",b.n,hm(b.min)))+'</small></div>';
   }).join("")+'</div>';
   h+='</div>';
   /* records */
@@ -177,7 +177,7 @@ function drawPage(){
     if(r.text==="lift"&&x.t)sub.push(tl("{0} 套",x.t)+(x.n?" · "+tl("{0} 组",x.n):""));
     if(x.int!==undefined&&x.int!==""&&INTS[x.int])sub.push(tl(INTS[x.int]));
     if(r.date!==lastD){lastD=r.date;h+='<h3 class="wkday">'+esc(dayLabel(r.date))+'</h3>'}
-    h+='<button class="rowbtn" data-wkedit="'+r.id+'"><span class="rbt">'+t.icon+' '+esc(tl(t.name))+(r.time?' <small style="color:var(--muted)">'+esc(r.time)+'</small>':'')+'</span><span class="rbsub">'+esc(sub.join(" · "))+'</span><span class="rbc" aria-hidden="true">›</span></button>';
+    h+='<button class="rowbtn" data-wkedit="'+r.id+'"><span class="rbt">'+PL.icon(t.icon)+' '+esc(tl(t.name))+(r.time?' <small style="color:var(--muted)">'+esc(r.time)+'</small>':'')+'</span><span class="rbsub">'+esc(sub.join(" · "))+'</span><span class="rbc" aria-hidden="true">›</span></button>';
   });
   if(rows.length>shown.length)h+='<button class="btn ghost small" id="wkMore" style="margin-top:10px">'+esc(tl("显示更多"))+'</button>';
   h+='</div>';
@@ -198,7 +198,7 @@ var FORM_HTML='<div class="card" id="wkForm"><div class="wktypes" id="wkTypes"><
 
 function nowHM(){var n=new Date();return pad(n.getHours())+":"+pad(n.getMinutes())}
 function drawForm(){
-  $("wkTypes").innerHTML=TYPES.map(function(t){return '<button data-wkt="'+t.id+'" aria-pressed="'+(t.id===form.type)+'"><span>'+t.icon+'</span><small>'+esc(tl(t.name))+'</small></button>'}).join("");
+  $("wkTypes").innerHTML=TYPES.map(function(t){return '<button data-wkt="'+t.id+'" aria-pressed="'+(t.id===form.type)+'"><span>'+PL.icon(t.icon)+'</span><small>'+esc(tl(t.name))+'</small></button>'}).join("");
   $("wkInt").innerHTML=INTS.map(function(n,i){return '<button data-wki="'+i+'" aria-pressed="'+(i===form.int)+'">'+esc(tl(n))+'</button>'}).join("");
   $("wkStart").hidden=!!form.id;$("wkDel").hidden=!form.id;
   $("wkSave").textContent=tl(form.id?"保存修改":"保存");

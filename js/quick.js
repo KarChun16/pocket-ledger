@@ -43,7 +43,7 @@ function draw(){
   var g=$("qGrid");if(!g)return;
   var l=tiles(),h="";
   l.forEach(function(t,i){
-    h+='<button class="qtile" data-qi="'+i+'" aria-label="'+esc(t.name)+'" title="'+(amtOf(t)>0?"":esc(tl("每次问金额")))+'"><span class="qr"><span class="qi" aria-hidden="true">'+esc(t.icon||"•")+'</span>'+(amtOf(t)>0?'<span class="qa">'+esc(rm0c(amtOf(t)))+'</span>':"")+'</span><span class="qn">'+esc(t.name)+'</span></button>';
+    h+='<button class="qtile" data-qi="'+i+'" aria-label="'+esc(t.name)+'" title="'+(amtOf(t)>0?"":esc(tl("每次问金额")))+'"><span class="qr"><span class="qi" aria-hidden="true">'+PL.icon(t.icon||"•")+'</span>'+(amtOf(t)>0?'<span class="qa">'+esc(rm0c(amtOf(t)))+'</span>':"")+'</span><span class="qn">'+esc(t.name)+'</span></button>';
   });
   h+=editMode?'<button class="qtile qother" id="qNew"><span class="qn">'+esc(tl("＋ 新增按钮"))+'</span></button>':'<button class="qtile qother" id="openEntry"><span class="qn">'+esc(tl("＋ 记一笔"))+'</span></button>';
   g.classList.toggle("edit",editMode);

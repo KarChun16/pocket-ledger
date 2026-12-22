@@ -348,10 +348,49 @@ PL.popup=function(id,title,html){
   makePop(fake);
   return id;
 };
+/* one line-icon set. The stored value stays the emoji (so the Sheet and old records do not change);
+   only the drawing changes. An emoji that is not listed here is shown as it is. */
+var ICONS=(function(){
+  var bell='<path d="M3 10v4M6.5 7v10M17.5 7v10M21 10v4M6.5 12h11"/>';
+  return {
+  "☕":'<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>',
+  "🥤":'<path d="M5 8h14M6.5 8l1.3 12h8.4l1.3-12M12 8l2-5h3"/>',
+  "🚬":'<path d="M3 16h18v4H3zM15 16v4M17 12c0-2-4-2-4-5M21 12c0-3-4-3-4-6"/>',
+  "💧":'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
+  "🍳":'<circle cx="10" cy="12" r="7"/><circle cx="10" cy="12" r="2.5"/><path d="M17 12h5"/>',
+  "🍜":'<path d="M3 11h18a9 9 0 0 1-18 0zM9 21h6M9 8l9-5M9 8h11"/>',
+  "🍽":'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.5 1.500-3.500 4.500-3.500 9H17"/>',
+  "⛽":'<path d="M5 21V4h9v17M3 21h13M5 10h9M14 8h3l2 2.500V17a1.500 1.500 0 0 1-3 0v-3h-2"/>',
+  "🛣":'<path d="M8 3L4 21M16 3l4 18M12 5v2M12 11v2M12 17v2"/>',
+  "🔢":'<path d="M9 3L7 21M17 3l-2 18M4 8.500h17M3 15.500h17"/>',
+  "🏃":'<circle cx="15" cy="4.500" r="1.800"/><path d="M13 8l-3 5 4 3-2 5M13 8l3 4h4M10 13l-3 4H3M13 8l-5 1-2 3"/>',
+  "🚶":'<circle cx="13" cy="4.500" r="1.800"/><path d="M12.500 8L11 14l3 3 1 4M11 14l-3 7M12.500 8l2.500 4h3M12.500 8L9 10v3"/>',
+  "🏋":bell,
+  "💪":bell,
+  "🚴":'<circle cx="5.500" cy="17" r="3.500"/><circle cx="18.500" cy="17" r="3.500"/><path d="M5.500 17L9 10h7l2.500 7M9 10l3 7 4-7M8 7h3M16 10l-1-3h3"/>',
+  "🏊":'<path d="M3 17c1.500-1.500 3-1.500 4.500 0s3 1.500 4.500 0 3-1.500 4.500 0 3 1.500 4.500 0M3 21c1.500-1.500 3-1.500 4.500 0s3 1.500 4.500 0 3-1.500 4.500 0 3 1.500 4.500 0M7 13l5-4-3-3h6"/><circle cx="17" cy="9" r="1.800"/>',
+  "🏸":'<ellipse cx="15" cy="9" rx="5" ry="6" transform="rotate(45 15 9)"/><path d="M11 13l-8 8"/>',
+  "⚽":'<circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.500-1.500M14.500 15.500l3 3.500M9.500 15.500l-3 3.500M8 11L3.500 9.500"/>',
+  "🧘":'<circle cx="12" cy="5" r="2"/><path d="M12 8v6M5 13l7-3 7 3M4 19l8-5 8 5M4 19h16"/>',
+  "➕":'<path d="M12 5v14M5 12h14"/>',
+  "😴":'<path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/>',
+  "✅":'<circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/>',
+  "🟢":'<path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/>',
+  "🔴":'<path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/>',
+  "⚖":'<path d="M4 4h16v16H4zM8 11a4.500 4.500 0 0 1 8 0zM12 11l1.500-2.500"/>',
+  "📅":'<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/>',
+  "👁":'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  "🙈":'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12zM4 20L20 4"/>',
+  "⚡":'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'
+}})();
+PL.icon=function(e){
+  var p=ICONS[String(e||"").replace(/\uFE0F/g,"")];
+  return p?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>':esc(e||"");
+};
 PL.popTitle=function(id,text,icon){
   var h=$("shT_"+id);if(!h)return;
   h.textContent="";
-  if(icon)h.appendChild(document.createTextNode(icon+" "));
+  if(icon){var ic=document.createElement("span");ic.className="tic";ic.innerHTML=PL.icon(icon);h.appendChild(ic)}
   var sp=document.createElement("span");sp.textContent=text;h.appendChild(sp);
 };
 

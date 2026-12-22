@@ -57,7 +57,7 @@ function chart(list,ma,opt){
 }
 
 /* ---- home card ---- */
-function eye(){return '<button class="lkbtn" data-bdeye aria-label="'+esc(tl(hidden()?"显示数字":"隐藏数字"))+'" style="margin:0">'+(hidden()?"🙈":"👁")+'</button>'}
+function eye(){return '<button class="lkbtn" data-bdeye aria-label="'+esc(tl(hidden()?"显示数字":"隐藏数字"))+'" style="margin:0">'+PL.icon(hidden()?"🙈":"👁")+'</button>'}
 function drawHome(el){
   var st=stats(),h='<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0;font-size:13px;font-weight:600;color:var(--muted)">'+esc(tl("体重"))+'</h2><span class="qbtns">'+eye()+'<button class="lkbtn" id="bdAll" style="margin:0">'+esc(tl("全部 ›"))+'</button></span></div>';
   if(!st.n){

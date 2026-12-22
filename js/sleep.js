@@ -42,7 +42,7 @@ function bars(from,n){
 function barsHtml(list,mx){
   return '<div class="wchart">'+list.map(function(x){
     var v=x.r?x.r.val:0,low=v>0&&v<GOAL,dd=new Date(x.date+"T00:00:00").getDay();
-    return '<div class="wc"><small class="wv">'+(v?num(v):"")+'</small><div class="wb"><i class="'+(low?"low":"")+'" style="height:'+(v/mx*100)+'%"></i></div><small>'+(LANG==="en"?["S","M","T","W","T","F","S"][dd]:["日","一","二","三","四","五","六"][dd])+'</small></div>';
+    return '<div class="wc'+(x.date===today()?" now":"")+'"><small class="wv">'+(v?num(v):"")+'</small><div class="wb"><i class="'+(low?"low":"")+'" style="height:'+(v/mx*100)+'%"></i></div><small>'+(LANG==="en"?["S","M","T","W","T","F","S"][dd]:["日","一","二","三","四","五","六"][dd])+'</small></div>';
   }).join("")+'</div>';
 }
 

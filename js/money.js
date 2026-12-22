@@ -629,7 +629,7 @@ function weekView(){
   var del=wkDelta(cur.tot,prev.tot),cmpWord=partial?"上周同期":"上周";
   var deltaHtml=prev.tot>0||cur.tot>0?(Math.abs(del.d)<0.005?'<span class="flat">'+tl("和{0}持平",cmpWord)+'</span>':'<span class="'+(del.d>0?"up":"down")+'">'+tl(del.d>0?"▲ 比{0}多 {1}":"▼ 比{0}少 {1}",cmpWord,rm0(Math.abs(del.d)))+(del.pct!==null?tl("（{0}{1}%）",del.d>0?"+":"−",Math.abs(del.pct)):"")+'</span>'):'';
   var max=Math.max.apply(null,cur.days.concat([1])),peak=cur.days.indexOf(Math.max.apply(null,cur.days));
-  var bars=cur.days.map(function(v,i){return '<div class="wc"><small class="wv">'+(v?rm0(v).slice(3):"")+'</small><div class="wb"><i class="'+(v>0&&i===peak?"hi":"")+(i>=upto?" fut":"")+'" style="height:'+(v/max*100)+'%"></i></div><small>'+tl("周{0}",WKN[i])+'</small></div>'}).join("");
+  var bars=cur.days.map(function(v,i){return '<div class="wc'+(partial&&i===upto-1?" now":"")+'"><small class="wv">'+(v?rm0(v).slice(3):"")+'</small><div class="wb"><i class="'+(v>0&&i===peak?"hi":"")+(i>=upto?" fut":"")+'" style="height:'+(v/max*100)+'%"></i></div><small>'+tl("周{0}",WKN[i])+'</small></div>'}).join("");
   var cats=Object.keys(cur.cat).sort(function(a,b){return cur.cat[b]-cur.cat[a]}).slice(0,3),cm=cats.length?cur.cat[cats[0]]:1;
   var top=cats.length?cats.map(function(c){return '<div class="cat"><div class="t"><span>'+esc(c)+'</span><span class="amt">'+rm0(cur.cat[c])+'</span></div><div class="bar"><i class="'+(AVOID[c]?"av":"")+'" style="width:'+Math.max(2,cur.cat[c]/cm*100)+'%"></i></div></div>'}).join(""):'<div class="empty" style="padding:8px 0">这一周没有支出</div>';
   var avg=cur.tot/upto;
@@ -824,7 +824,7 @@ function homeView(){
   var wkSub=pw.tot>0&&Math.abs(dd)>=0.005?'<small class="'+(dd>0?"up":"down")+'" style="display:block">'+(dd>0?"▲ ":"▼ ")+rm0(Math.abs(dd))+'</small>':'';
   $("homeStats").innerHTML='<div><small>今天已花</small><strong>'+rm0(todayAll)+'</strong></div><div><small>本周至今</small><strong>'+rm0(wk.tot)+'</strong>'+wkSub+'</div><div><small>本月已花</small><strong>'+rm0(cur.tot)+'</strong></div>';
   var ins=homeInsights();
-  $("homeIns").innerHTML=ins.map(function(o){return '<li>'+(o.lv>=4?"🔴 ":o.lv===3?"🟠 ":o.lv===2?"💡 ":"✨ ")+o.t+'</li>'}).join("");
+  $("homeIns").innerHTML=ins.map(function(o){return '<li><i class="dot l'+Math.min(4,Math.max(1,o.lv))+'" aria-hidden="true"></i>'+o.t+'</li>'}).join("");
 }
 
 /* ---- credit accounts (信用账户): the monthly statements of e.g. ShopeePay PayLater ----

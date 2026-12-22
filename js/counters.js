@@ -83,7 +83,7 @@ function drawHome(el){
   el.querySelector("#ctrRows").innerHTML=D.map(function(d){
     var rows=(ix[d.id]||{})[t]||[],v=sum(rows),st=state(d,v);
     var goal=d.limit>0&&d.kind!=="none"?(d.unit?tl("/ {0} {1}",num(d.limit),d.unit):"/ "+num(d.limit)):(d.unit||"");
-    return '<div class="cchip" data-cid="'+esc(d.id)+'"><button class="cinfo" data-copen="'+esc(d.id)+'" aria-label="'+esc(d.name)+'"><span class="cn"><span aria-hidden="true">'+esc(d.icon)+'</span> <span>'+esc(d.name)+'</span></span><span class="cv '+st+'">'+num(v)+'</span><span class="cg">'+esc(goal)+'</span></button>'+
+    return '<div class="cchip" data-cid="'+esc(d.id)+'"><button class="cinfo" data-copen="'+esc(d.id)+'" aria-label="'+esc(d.name)+'"><span class="cn"><span aria-hidden="true">'+PL.icon(d.icon)+'</span> <span>'+esc(d.name)+'</span></span><span class="cv '+st+'">'+num(v)+'</span><span class="cg">'+esc(goal)+'</span></button>'+
       '<button class="cbtn plus" data-cplus="'+esc(d.id)+'" aria-label="'+esc(tl("记一次 {0}",d.name))+'">+</button></div>';
   }).join("");
 }
@@ -107,7 +107,7 @@ function drawDetail(){
   for(var i=6;i>=0;i--){var dt=addDays(t,-i),s=sum(ix[dt]);days.push([dt,s]);if(s>mx)mx=s}
   h+='<h3 style="margin:16px 0 0;font-size:13px;color:var(--muted);font-weight:600">'+tl("最近 7 天")+'</h3><div class="wchart">'+days.map(function(x){
     var over=d.kind==="limit"&&d.limit>0&&x[1]>d.limit;
-    return '<div class="wc"><small class="wv">'+(x[1]?num(x[1]):"")+'</small><div class="wb"><i class="'+(over?"hi":"")+'" style="height:'+(x[1]/mx*100)+'%"></i></div><small>'+tl("周{0}",["日","一","二","三","四","五","六"][new Date(x[0]+"T00:00:00").getDay()])+'</small></div>'}).join("")+'</div>';
+    return '<div class="wc'+(x[0]===t?" now":"")+'"><small class="wv">'+(x[1]?num(x[1]):"")+'</small><div class="wb"><i class="'+(over?"hi":"")+'" style="height:'+(x[1]/mx*100)+'%"></i></div><small>'+tl("周{0}",["日","一","二","三","四","五","六"][new Date(x[0]+"T00:00:00").getDay()])+'</small></div>'}).join("")+'</div>';
   /* this month */
   var ym=t.slice(0,7),mt=0,md=0,best=null;
   Object.keys(ix).forEach(function(dt){if(dt.slice(0,7)===ym){var s=sum(ix[dt]);mt+=s;md++;if(!best||s>best[1])best=[dt,s]}});
@@ -151,7 +151,7 @@ function drawOverview(){
     for(var i=6;i>=0;i--){var dt=addDays(t,-i),s=sum(m[dt]);days.push(s);if(s>mx)mx=s}
     Object.keys(m).forEach(function(dt){if(dt.slice(0,7)===ym)mt+=sum(m[dt])});
     var st=state(d,v),goal=d.limit>0&&d.kind!=="none"?' / '+num(d.limit):"";
-    return '<button class="ctrov" data-copen="'+esc(d.id)+'"><span class="ci" aria-hidden="true">'+esc(d.icon)+'</span><span class="ct"><span class="cn">'+esc(d.name)+(d.hide?' <small>'+esc(tl("首页已隐藏"))+'</small>':"")+'</span><span class="cs">'+esc(tl("本月合计 {0}",num(mt)))+'</span></span>'+
+    return '<button class="ctrov" data-copen="'+esc(d.id)+'"><span class="ci" aria-hidden="true">'+PL.icon(d.icon)+'</span><span class="ct"><span class="cn">'+esc(d.name)+(d.hide?' <small>'+esc(tl("首页已隐藏"))+'</small>':"")+'</span><span class="cs">'+esc(tl("本月合计 {0}",num(mt)))+'</span></span>'+
       '<span class="mini" aria-hidden="true">'+days.map(function(x,i){return '<i class="'+(i===6?"now":"")+'" style="height:'+Math.max(2,x/mx*100)+'%"></i>'}).join("")+'</span>'+
       '<span class="cv '+st+'">'+num(v)+goal+(d.unit?'<small> '+esc(d.unit)+'</small>':"")+'</span></button>';
   }).join("");
@@ -162,7 +162,7 @@ function kindText(d){return d.kind==="limit"&&d.limit>0?tl("每天上限 {0}",qt
 function drawManage(){
   if(!$("ctrList"))return;
   $("ctrList").innerHTML=defs().map(function(d){
-    return '<div class="rrow'+(d.hide?' off':'')+'"><b>'+esc(d.icon)+' <span>'+esc(d.name)+'</span></b><div class="amt">+'+esc(qty(d,d.step))+'</div><div class="info">'+esc(kindText(d))+(d.price>0?" · "+tl("每 {0} {1}",per(d),rm(d.price)):"")+(d.hide?" · "+tl("首页已隐藏"):"")+'</div><div class="acts">'+
+    return '<div class="rrow'+(d.hide?' off':'')+'"><b>'+PL.icon(d.icon)+' <span>'+esc(d.name)+'</span></b><div class="amt">+'+esc(qty(d,d.step))+'</div><div class="info">'+esc(kindText(d))+(d.price>0?" · "+tl("每 {0} {1}",per(d),rm(d.price)):"")+(d.hide?" · "+tl("首页已隐藏"):"")+'</div><div class="acts">'+
       '<button class="x" data-cedit="'+esc(d.id)+'" aria-label="'+esc(tl("修改"))+'">'+ICON_EDIT+'</button>'+
       '<button class="x" data-chide="'+esc(d.id)+'" aria-label="'+esc(tl(d.hide?"显示在首页":"从首页隐藏"))+'" title="'+esc(tl(d.hide?"显示在首页":"从首页隐藏"))+'">'+(d.hide?"👁":"🙈")+'</button>'+
       '<button class="x" data-cdel="'+esc(d.id)+'" aria-label="'+esc(tl(d.custom?"删除":"恢复默认"))+'">'+(d.custom?"×":"↺")+'</button></div></div>';

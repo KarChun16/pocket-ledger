@@ -168,7 +168,7 @@ function heroHtml(full){
     '<span class="tcrc"><span class="tccap">'+(cap.charAt(0)==="<"?cap:esc(cap))+'</span>'+big+'<span class="tcsub">'+sub+'</span></span></button>'+
     '<div class="tcstats"><div><small>'+esc(tl("上班"))+'</small><b>'+(d.in||"--:--")+'</b></div><div><small>'+esc(tl(d.out?"下班":"预计下班"))+'</small><b>'+out+'</b></div><div><small>'+esc(tl(third[0]))+'</small><b>'+third[1]+'</b></div></div>'+
     banner+'<div class="tcbot">'+btn+
-    '<div class="tcacts">'+(c.smokeOn&&PL.counters?'<button class="btn ghost" id="tcSmoke">'+esc(tl("🚬 抽烟"))+'</button>':"")+'<button class="btn ghost" id="tcEditToday">'+esc(tl("编辑"))+'</button></div></div>';
+    '<div class="tcacts">'+(c.smokeOn&&PL.counters?'<button class="btn ghost" id="tcSmoke">'+PL.icon("🚬")+" "+esc(tl("抽烟"))+'</button>':"")+'<button class="btn ghost" id="tcEditToday">'+esc(tl("编辑"))+'</button></div></div>';
 }
 function drawHome(el){
   var html='<div class="tchero">'+heroHtml()+'</div>';
@@ -213,7 +213,7 @@ function timelineHtml(date){
   h+='<h3 style="margin:16px 0 2px;font-size:13px;color:var(--muted);font-weight:600">'+esc(date===t?tl("今天的时间线"):tl("{0} 的时间线",date.slice(5).replace("-","/")))+'</h3>';
   h+=items.length?items.map(function(it){
     var q=it.kind==="tap"?PL.counters.qty(it.def,it.row.val):"";
-    var row='<div class="tlrow" data-tlkey="'+esc(it.key)+'" role="button" tabindex="0"><b>'+esc(it.time||"—")+'</b><span class="tll"><span aria-hidden="true">'+esc(it.icon)+'</span> <span>'+esc(it.label)+'</span></span><span class="tlq">'+esc(q)+'</span></div>';
+    var row='<div class="tlrow" data-tlkey="'+esc(it.key)+'" role="button" tabindex="0"><b>'+esc(it.time||"—")+'</b><span class="tll"><span aria-hidden="true" class="tli'+(it.kind==="in"?" in":it.kind==="out"?" out":"")+'">'+PL.icon(it.icon)+'</span> <span>'+esc(it.label)+'</span></span><span class="tlq">'+esc(q)+'</span></div>';
     if(editKey===it.key){
       row+='<div class="tled"><div class="grid"><div><label>'+esc(tl("时间"))+'</label><input type="time" id="tlTime" value="'+esc(it.time)+'"></div>'+(it.kind==="tap"?'<div><label>'+esc(tl("数量"))+'</label><input type="number" inputmode="decimal" step="any" min="0" id="tlAmt" value="'+it.row.val+'"></div>':"")+'</div>'+
         '<div class="row" style="margin-top:8px"><button class="btn small" id="tlSave">'+esc(tl("保存"))+'</button><button class="btn ghost small" id="tlDel">'+esc(it.kind==="tap"?tl("删除"):tl("清除"))+'</button><button class="btn ghost small" id="tlCancel">'+esc(tl("取消"))+'</button></div><div class="msg" id="tlMsg"></div></div>';
@@ -292,7 +292,7 @@ function drinksHtml(){
   return '<div class="card tcdrinks">'+ds.map(function(d){
     var n=0;(((ix[d.id]||{})[t])||[]).forEach(function(r){n+=r.val});
     var pct=d.limit>0?Math.min(100,n/d.limit*100):0,over=d.kind==="limit"&&d.limit>0&&n>d.limit;
-    return '<button class="tcdrink" data-tcdrink="'+esc(d.id)+'"><span class="tcdh"><span class="tcdi" aria-hidden="true">'+esc(d.icon)+'</span><span>'+esc(d.name)+'</span></span><span class="tcdp" aria-hidden="true">+</span><b class="'+(over?"tcshort":"")+'">'+esc(PL.counters.qty(d,Math.round(n*1000)/1000))+'</b><small>'+(d.limit>0?esc(tl(d.kind==="limit"?"上限 {0}":"目标 {0}",PL.counters.qty(d,d.limit))):"")+'</small>'+(d.limit>0?'<span class="tcbar"><i style="width:'+pct+'%'+(over?";background:var(--warn)":"")+'"></i></span>':"")+'</button>';
+    return '<button class="tcdrink" data-tcdrink="'+esc(d.id)+'"><span class="tcdh"><span class="tcdi" aria-hidden="true">'+PL.icon(d.icon)+'</span><span>'+esc(d.name)+'</span></span><span class="tcdp" aria-hidden="true">+</span><b class="'+(over?"tcshort":"")+'">'+esc(PL.counters.qty(d,Math.round(n*1000)/1000))+'</b><small>'+(d.limit>0?esc(tl(d.kind==="limit"?"上限 {0}":"目标 {0}",PL.counters.qty(d,d.limit))):"")+'</small>'+(d.limit>0?'<span class="tcbar"><i style="width:'+pct+'%'+(over?";background:var(--warn)":"")+'"></i></span>':"")+'</button>';
   }).join("")+'</div>';
 }
 /* ---- the hours breakdown window: work only (smoke breaks removed) against total (they count), today and this week ---- */
