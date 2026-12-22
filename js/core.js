@@ -536,3 +536,40 @@ PL.module({
   },
   en:{exact:{"金额输入":"Amount entry","按分输入":"Cents","用小数点":"Decimal point","按分输入：打 1120 就是 11.20，键盘上不用找小数点":"Type to the cent: 1120 reads 11.20 - no decimal point on the keypad","用在记账、一键按钮的金额、还款和固定支出的金额。关掉后金额栏恢复成带小数点的键盘。":"Used for expense, quick-button, repayment and recurring amounts. Switched off, the amount fields go back to a keypad with a decimal point."}}
 });
+
+/* pull a pop-out window down to close it (the same as its 完成 / 取消 button). The pull starts on the title bar, or anywhere while the content is scrolled to the top. */
+(function(){
+  var panel=null,sheet=null,x0=0,y0=0,t0=0,dy=0,dragging=false,dead=false;
+  function scrolled(el){for(;el&&el!==panel;el=el.parentElement)if(el.scrollTop>0)return true;return false}
+  function reset(){if(panel){panel.style.transform="";panel.style.transition=""}panel=sheet=null;dragging=false}
+  document.addEventListener("touchstart",function(e){
+    if(panel)return;
+    var t=e.target,p=t.closest&&t.closest(".sheet.on .shpanel");
+    if(!p||e.touches.length!==1||t.closest("input,textarea,select"))return;
+    panel=p;sheet=p.parentElement;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();dy=0;dead=scrolled(t);
+  },{passive:true});
+  document.addEventListener("touchmove",function(e){
+    if(!panel||dead)return;
+    var x=e.touches[0].clientX-x0;dy=e.touches[0].clientY-y0;
+    if(!dragging){
+      if(Math.abs(x)<8&&Math.abs(dy)<8)return;
+      if(dy<=0||Math.abs(x)>Math.abs(dy)){dead=true;return}   /* scrolling up or sideways: leave it alone */
+      dragging=true;panel.style.transition="none";
+    }
+    if(e.cancelable)e.preventDefault();
+    panel.style.transform="translateY("+Math.max(0,dy)+"px)";
+  },{passive:false});
+  function end(e){
+    if(!panel)return;
+    if(!dragging){reset();return}
+    var p=panel,s=sheet,go=e.type==="touchend"&&(dy>110||(dy>40&&dy/Math.max(1,Date.now()-t0)>0.5));
+    p.style.transition="transform .2s ease-out";p.style.transform=go?"translateY(100%)":"";
+    dragging=false;
+    setTimeout(function(){
+      if(go){var b=s.querySelector(".shbar [data-close]");if(b)b.click()}
+      reset();
+    },200);
+  }
+  document.addEventListener("touchend",end);
+  document.addEventListener("touchcancel",end);
+})();
