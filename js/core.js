@@ -560,7 +560,7 @@ function centsOn(){try{return localStorage.getItem("pocketledger.cents")!=="off"
   });
   document.addEventListener("focusin",function(e){
     var t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute("data-cents"))return;
-    var on=centsOn();t.setAttribute("inputmode",on?"numeric":"decimal");
+    var on=centsOn();if(!t.hasAttribute("data-kp"))t.setAttribute("inputmode",on?"numeric":"decimal");
     if(on&&t.value!==""){var n=Number(t.value);if(isFinite(n)&&n>=0)t.value=n.toFixed(2)}     /* a value filled in for you (an old expense) shows its two decimals, so backspace works on cents */
   });
 })();
@@ -568,12 +568,12 @@ PL.module({
   id:"inputset",
   title:"金额输入",
   settings:[{id:"inputSet",label:"金额输入",sub:function(){return tl(centsOn()?"按分输入":"用小数点")},
-    html:'<div class="card" id="inputSet"><h2>金额输入</h2><label class="chk"><input type="checkbox" id="centsOn">按分输入：打 1120 就是 11.20，键盘上不用找小数点</label><p class="msg">用在记账、一键按钮的金额、还款和固定支出的金额。关掉后金额栏恢复成带小数点的键盘。</p></div>'}],
+    html:'<div class="card" id="inputSet"><h2>金额输入</h2><label class="chk"><input type="checkbox" id="centsOn">按分输入：打 1120 就是 11.20，键盘上不用找小数点</label><p class="msg">用在记账、一键按钮的金额、还款和固定支出的金额。关掉后金额栏恢复成带小数点的键盘。</p><label class="chk" style="margin-top:12px"><input type="checkbox" id="kpadOn">用 app 里的数字键盘</label><p class="msg">关掉后用手机自带的键盘。打字的栏位一直用手机键盘。</p></div>'}],
   init:function(){
     var c=$("centsOn");c.checked=centsOn();
     c.addEventListener("change",function(){try{if(c.checked)localStorage.removeItem("pocketledger.cents");else localStorage.setItem("pocketledger.cents","off")}catch(e){}refreshPops()});
   },
-  en:{exact:{"金额输入":"Amount entry","按分输入":"Cents","用小数点":"Decimal point","按分输入：打 1120 就是 11.20，键盘上不用找小数点":"Type to the cent: 1120 reads 11.20 - no decimal point on the keypad","用在记账、一键按钮的金额、还款和固定支出的金额。关掉后金额栏恢复成带小数点的键盘。":"Used for expense, quick-button, repayment and recurring amounts. Switched off, the amount fields go back to a keypad with a decimal point."}}
+  en:{exact:{"金额输入":"Amount entry","按分输入":"Cents","用小数点":"Decimal point","按分输入：打 1120 就是 11.20，键盘上不用找小数点":"Type to the cent: 1120 reads 11.20 - no decimal point on the keypad","用在记账、一键按钮的金额、还款和固定支出的金额。关掉后金额栏恢复成带小数点的键盘。":"Used for expense, quick-button, repayment and recurring amounts. Switched off, the amount fields go back to a keypad with a decimal point.","用 app 里的数字键盘":"Use the app's number keypad","关掉后用手机自带的键盘。打字的栏位一直用手机键盘。":"Switched off, the phone's keyboard is used. Text fields always use the phone's keyboard."}}
 });
 
 /* pull a pop-out window down to close it (the same as its 完成 / 取消 button). The pull starts on the title bar, or anywhere while the content is scrolled to the top. */

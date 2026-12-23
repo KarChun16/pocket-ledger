@@ -478,6 +478,22 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--tint)}
 :root{--radius:16px}
 .card,.rowlist,.note{border-radius:16px}
 .cchip,.wkplan,.wktimer,.qtile,.wktypes button{border-radius:12px}
+
+/* ---- the app's own number keypad ---- */
+#kpad{position:fixed;left:0;right:0;bottom:0;z-index:58;background:var(--bg);border-top:.5px solid var(--line);padding:0 8px calc(env(safe-area-inset-bottom) + 8px);touch-action:none;-webkit-user-select:none;user-select:none;animation:sheetup .22s var(--ease)}
+.kpin{max-width:520px;margin:0 auto}
+.kpbar{display:flex;justify-content:flex-end;height:44px;align-items:center}
+.kpbar button{border:0;background:transparent;color:var(--accent);font:inherit;font-size:17px;font-weight:600;padding:8px 12px;cursor:pointer}
+.kpkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpkeys button{height:48px;border:0;border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.kpkeys button.on{background:var(--tint)}
+.kpkeys button:disabled,.kpkeys button[data-k="del"]{background:transparent}
+.kpkeys .ic{width:26px;height:26px}
+:root{--kph:calc(268px + env(safe-area-inset-bottom))}
+body.kp-on .wrap{padding-bottom:calc(var(--kph) + 24px)}
+body.kp-on .shpanel{bottom:var(--kph);max-height:calc(100vh - var(--kph) - 40px);max-height:calc(100dvh - var(--kph) - 40px);padding-bottom:0}
+body.kp-on .shtall{height:auto}
+@media (min-width:760px){body.kp-on .shpanel{bottom:auto;top:3vh}}
 </style>
 </head>
 <body>
@@ -814,6 +830,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--tint)}
 <script src="js/sleep.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/quick.js"></script>
+<script src="js/keypad.js"></script>
 <script src="js/init.js"></script>
 </body>
 </html>
