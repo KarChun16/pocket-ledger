@@ -1,12 +1,13 @@
 /* island.js
-   The island: one black capsule at the top of the screen that changes shape.
-     - a message ("记账成功") grows out of it and shrinks back (this is the old toast: same #toast element, same toast() call)
-     - something that is running (the countdown to leaving work, a workout timer) stays in it as a small capsule;
-       tap it and it opens into a small panel with the details and one or two buttons
+   The island: one black capsule at the top of the screen that changes shape. The top is for looking, the bottom is for tapping:
+     - a message ("记账成功") grows out of it and shrinks back (this is the old toast: same #toast element, same toast() call).
+       A message can have a look: toast(...,{tone:"bad"}) shakes the capsule with a red edge, {tone:"good"} gives it a soft blue edge and a small hop
+     - something that is running (the countdown to leaving work, a workout timer) stays in it as a small capsule.
+       Tap it and a card comes up from the BOTTOM of the screen (just above the bottom bar, in reach of the thumb) with the details and one or two buttons
    A feature adds a running thing with
      PL.island.live("id", function(){ return null                      // nothing running
         || {icon:"⏱", text:"2:15:08", tone:""|"good"|"warn",            // the small capsule
-            title:"距离下班", rows:[["上班","10:49"],...],                // the open panel
+            title:"距离下班", rows:[["上班","10:49"],...],                // the card
             actions:[{label:"下班打卡", run:function(){...}, tone:"warn"}, {label:"打开", go:"timecard"}]} })
    The function is asked again every second while the app is on screen. (A web app cannot draw into the phone's own Dynamic Island;
    this one sits just under the status bar.) */
@@ -16,10 +17,11 @@
   var panel=document.createElement("div");panel.className="di-v di-panel";panel.id="diPanel";panel.setAttribute("role","group");
   var toastEl=$("toast");
   toastEl.classList.add("di-v");
-  isl.appendChild(liveEl);isl.appendChild(toastEl);isl.appendChild(panel);
-  document.body.appendChild(isl);
+  var scrim=document.createElement("div");scrim.className="di-scrim";scrim.id="diScrim";
+  isl.appendChild(liveEl);isl.appendChild(toastEl);
+  document.body.appendChild(isl);document.body.appendChild(scrim);document.body.appendChild(panel);
 
-  var provs=[],acts=[],open=false,lastLive="",lastPanel="",closeT=null;
+  var provs=[],acts=[],open=false,lastLive="",lastPanel="",closeT=null,lastSeq="";
   function gather(){
     acts=[];
     provs.forEach(function(p){var a=null;try{a=p.fn()}catch(e){}if(a){a.id=p.id;acts.push(a)}});
@@ -38,14 +40,13 @@
   /* the frame of the panel (titles, rows, buttons) without the ticking numbers: it is only rebuilt when that changes */
   function panelKey(){return acts.map(function(a){return [a.id,a.icon,a.title,a.tone,(a.rows||[]).join("|"),(a.actions||[]).map(function(b){return b.label}).join("|")].join("~")}).join("#")}
   function size(){
-    var st=isl.getAttribute("data-state"),v=st==="panel"?panel:st==="msg"?toastEl:st==="live"?liveEl:null;
+    var st=isl.getAttribute("data-state"),v=st==="msg"?toastEl:st==="live"||st==="panel"?liveEl:null;
     if(v){isl.style.width=v.offsetWidth+"px";isl.style.height=v.offsetHeight+"px"}
   }
   function sync(){
     var msg=toastEl.classList.contains("show");
-    if(msg&&open)setOpen(false,true);
     if(open&&!acts.length)setOpen(false,true);
-    var st=open?"panel":msg?"msg":acts.length?"live":"idle";
+    var st=msg?"msg":open?"panel":acts.length?"live":"idle";
     if(acts.length){
       var h=liveHtml();if(h!==lastLive){liveEl.innerHTML=h;lastLive=h}
       liveEl.setAttribute("aria-label",(acts[0].title||"")+" "+acts[0].text);
@@ -55,8 +56,13 @@
         else acts.forEach(function(a,i){var b=panel.querySelector('[data-di-big="'+i+'"]');if(b&&b.textContent!==a.text)b.textContent=a.text});
       }
     }else if(lastLive){liveEl.innerHTML="";lastLive=""}
-    liveEl.disabled=st!=="live";
+    liveEl.disabled=!(st==="live"||st==="panel");
     isl.setAttribute("data-state",st);
+    /* the look of a message (warning / encouragement); a new message starts its movement again */
+    var tone=msg?(toastEl.getAttribute("data-tone")||""):"",seq=msg?(toastEl.getAttribute("data-seq")||""):"";
+    if(seq!==lastSeq){lastSeq=seq;isl.removeAttribute("data-tone");void isl.offsetWidth}
+    if(tone)isl.setAttribute("data-tone",tone);else isl.removeAttribute("data-tone");
+    panel.classList.toggle("on",open);scrim.classList.toggle("on",open);
     document.body.classList.toggle("has-live",acts.length>0);
     size();
   }
@@ -68,7 +74,8 @@
   }
   function refresh(){gather();sync()}
 
-  liveEl.addEventListener("click",function(){setOpen(true)});
+  liveEl.addEventListener("click",function(){setOpen(!open)});
+  scrim.addEventListener("click",function(){setOpen(false)});
   panel.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-di-a]");if(!b)return;
     var ij=b.getAttribute("data-di-a").split(":"),a=acts[+ij[0]],act=a&&a.actions&&a.actions[+ij[1]];
@@ -78,7 +85,14 @@
     if(act.run)try{act.run()}catch(x){}
     refresh();
   });
-  document.addEventListener("pointerdown",function(e){if(open&&!isl.contains(e.target))setOpen(false)},true);
+  /* pull the card down to put it away */
+  (function(){
+    var y0=0,dy=0,on=false;
+    panel.addEventListener("touchstart",function(e){if(e.touches.length!==1)return;on=true;y0=e.touches[0].clientY;dy=0;panel.style.transition="none"},{passive:true});
+    panel.addEventListener("touchmove",function(e){if(!on)return;dy=Math.max(0,e.touches[0].clientY-y0);panel.style.transform="translateY("+dy+"px)"},{passive:true});
+    function end(){if(!on)return;on=false;panel.style.transition="";panel.style.transform="";if(dy>60)setOpen(false)}
+    panel.addEventListener("touchend",end);panel.addEventListener("touchcancel",end);
+  })();
   document.addEventListener("keydown",function(e){if(open&&e.key==="Escape"){setOpen(false);e.stopPropagation()}},true);
   new MutationObserver(sync).observe(toastEl,{attributes:true,attributeFilter:["class"],childList:true});
   window.addEventListener("resize",size);

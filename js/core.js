@@ -31,12 +31,37 @@ function saveCfg(){try{localStorage.setItem(CKEY,JSON.stringify(C));}catch(e){}}
 /* ---- feedback: toast after saving, celebration after a skipped purchase ---- */
 var toastTimer=null,celeTimer=null;
 function reduceMotion(){try{return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
-function toast(title,sub,warn,bad){
-  var el=$("toast");
-  el.innerHTML='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><div><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+(warn?'<small class="tw'+(bad?" bad":"")+'">'+esc(warn).replace(/\n/g,"<br>")+'</small>':'')+'</div>';
+/* fx (optional) changes how the message looks:
+     {tone:"bad"}                         a warning: red mark, the capsule shakes (a habit you want less of)
+     {tone:"good", pct0, pct, icon, done} encouragement: a ring that fills from pct0 to pct (percent of today's target), bubbles rise
+     {tone:"good"}                        the same without a ring (no target set) */
+var toastSeq=0;
+function toast(title,sub,warn,bad,fx){
+  var el=$("toast"),tone=(fx&&fx.tone)||"",ic='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',extra="";
+  if(tone==="bad")ic='<span class="tfx tbad" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.4v7.2"/><path d="M12 17.3v.2"/></svg></span>';
+  else if(tone==="good"){
+    if(fx.pct!==undefined){
+      var p0=Math.max(0,Math.min(100,+fx.pct0||0)),p1=Math.max(0,Math.min(100,+fx.pct||0));
+      ic='<span class="tfx tgood'+(fx.done?" done":"")+'" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="tr0" cx="18" cy="18" r="15"/><circle class="tr1" cx="18" cy="18" r="15" pathLength="100" style="--o0:'+(100-p0).toFixed(1)+';--o:'+(100-p1).toFixed(1)+'"/></svg><span class="tfi">'+(fx.done?'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':(fx.icon?PL.icon(fx.icon):""))+'</span></span>';
+    }
+    if(!reduceMotion()){extra='<span class="tbub" aria-hidden="true">';for(var i=0;i<7;i++)extra+='<i style="--x:'+(6+Math.round(Math.random()*88))+'%;--d:'+(i*0.11).toFixed(2)+'s;--s:'+(4+Math.round(Math.random()*5))+'px"></i>';extra+='</span>'}
+  }
+  el.innerHTML=extra+ic+'<div><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+(warn?'<small class="tw'+(bad?" bad":"")+(fx&&fx.cheer?" cheer":"")+'">'+esc(warn).replace(/\n/g,"<br>")+'</small>':'')+'</div>';
+  el.setAttribute("data-tone",tone);el.setAttribute("data-seq",++toastSeq);
   el.classList.remove("show");void el.offsetWidth;el.classList.add("show");
-  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show")},warn?5200:2100);
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show")},warn?5200:tone==="bad"?3600:tone==="good"?2800:2100);
 }
+/* a short shower of paper pieces over the page (a target reached); it never takes a tap */
+function sprinkle(){
+  if(reduceMotion())return;
+  var c=document.createElement("div");c.className="confetti lite";c.setAttribute("aria-hidden","true");
+  var cols=["#ff3b30","#ff9500","#ffcc00","#34c759","#0a84ff","#af52de","#ff2d55"];
+  for(var i=0;i<26;i++){var p=document.createElement("i");
+    p.style.cssText="--x:"+Math.round(Math.random()*100)+"vw;--dx:"+Math.round(Math.random()*160-80)+"px;--r:"+Math.round(Math.random()*900-450)+"deg;--t:"+(1.7+Math.random()*1.1).toFixed(2)+"s;--d:"+(Math.random()*.35).toFixed(2)+"s;--c:"+cols[i%cols.length];
+    c.appendChild(p)}
+  document.body.appendChild(c);setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c)},3400);
+}
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p||15)}catch(e){}}
 var CHEERS=["每一次忍住，都是在给未来的自己存钱。","意志力 +1！","今天的你，比昨天更自由。","小小的坚持，会变成大大的复利。","钱留住了，未来更轻松。","你做到了，继续保持！","忍住的不是钱，是主动权。"];
 var MILESTONES=[100,200,500,1000,2000,5000,10000,20000];
 function endCelebrate(){
@@ -218,6 +243,14 @@ function drawSubnav(){
     sn.innerHTML=g.pages.map(function(p){return '<button role="tab" data-t="'+p+'" aria-selected="'+(p===cur)+'">'+esc(PAGE_LABEL[p]||p)+'</button>'}).join("");
     sn.classList.toggle("many",g.pages.length>=5);sn.style.setProperty("--n",g.pages.length);sn.style.setProperty("--i",Math.max(0,g.pages.indexOf(cur)));
   }else{sn.hidden=true;sn.innerHTML=""}
+  dockSync();
+}
+/* the two switches (pages of a group, categories of the home page) sit in one row just above the bottom bar, where the thumb is */
+function dockSync(){
+  var hc=$("homeCats"),sn=$("subnav"),home=cur==="log";
+  if(hc)hc.classList.toggle("away",!home);
+  document.body.classList.toggle("on-home",home);
+  document.body.classList.toggle("has-dock",!!((sn&&!sn.hidden)||(home&&hc&&!hc.hidden)));
 }
 function motion(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);el.addEventListener("animationend",function f(e){if(e.target!==el)return;el.classList.remove(cls);el.removeEventListener("animationend",f)})}
 function tab(t){
@@ -458,7 +491,7 @@ function homeOrder(){
   var ids=PL._home.map(function(c){return c.id}),o=(homePrefs().order||[]).filter(function(i){return ids.indexOf(i)>=0});
   ids.forEach(function(i){if(o.indexOf(i)<0)o.push(i)});return o;
 }
-/* the home page shows one category at a time (钱 / 时间 / 计数); swipe left or right, or tap the switch at the top */
+/* the home page shows one category at a time (钱 / 时间 / 计数); swipe left or right, or tap the switch above the bottom bar */
 var HOME_CATS=[{id:"money",label:"钱"},{id:"time",label:"时间"},{id:"count",label:"计数器"},{id:"fit",label:"运动"}];
 var HOME_CAT_OF={tcHome:"time",ctrHome:"count",wkHome:"fit",bdHome:"fit",slHome:"fit"};
 function homeCatOf(id){return HOME_CAT_OF[id]||"money"}
@@ -473,6 +506,7 @@ function applyHome(){
   var bar=$("homeCats");
   if(bar){bar.style.setProperty("--n",Math.max(1,cats.length));bar.style.setProperty("--i",Math.max(0,cats.map(function(c){return c.id}).indexOf(cur)));bar.hidden=cats.length<2;bar.innerHTML=cats.map(function(c){return '<button data-hcat="'+c.id+'" aria-pressed="'+(c.id===cur)+'">'+esc(tl(c.label))+'</button>'}).join("");if(LANG==="en")trNode(bar)}
   PL._homeCats=cats.map(function(c){return c.id});PL._homeCur=cur;
+  dockSync();
 }
 function setHomeCat(id){
   var c=PL._homeCats||[],dir=c.indexOf(id)>=c.indexOf(PL._homeCur)?"cat-next":"cat-prev";
@@ -482,7 +516,20 @@ function setHomeCat(id){
 }
 (function(){
   var sec=$("p-log"),bar=document.createElement("div");bar.className="seg";bar.id="homeCats";bar.hidden=true;
-  sec.insertBefore(bar,sec.firstChild);
+  var dock=document.createElement("div");dock.className="dock";dock.id="dock";
+  dock.appendChild($("subnav"));dock.appendChild(bar);
+  document.body.insertBefore(dock,$("nav"));
+  /* the free space above the cards (they sit at the bottom of the screen): the date, only when there is room for it */
+  var hero=document.createElement("div");hero.className="hhero";hero.id="homeHero";
+  hero.innerHTML='<div class="hhin"><small id="hhDate"></small><b id="hhTitle"></b></div>';
+  sec.insertBefore(hero,sec.firstChild);
+  EN["今天"]="Today";
+  function drawHero(){
+    var d=$("hhDate"),b=$("hhTitle");if(!d)return;
+    var t=new Date().toLocaleDateString(LANG==="en"?"en-GB":"zh-CN",{weekday:"long",month:"long",day:"numeric"}),h=tl("今天");
+    if(d.textContent!==t)d.textContent=t;if(b.textContent!==h)b.textContent=h;
+  }
+  PL.on("init",drawHero);PL.on("show:log",drawHero);PL.on("visible",drawHero);
   bar.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hcat]");if(b)setHomeCat(b.getAttribute("data-hcat"))});
   var x0=0,y0=0,t0=0,ok=false;
   sec.addEventListener("touchstart",function(e){

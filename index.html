@@ -182,8 +182,8 @@ details.more>summary::-webkit-details-marker{display:none}
 .lklinks button{border:0;background:transparent;color:var(--accent);font:inherit;font-size:15px;cursor:pointer;padding:6px 10px}
 .lklinks .bad{color:var(--bad)}
 .lkreset{margin-top:12px;padding:12px;border-radius:12px;background:var(--surface);font-size:13px;color:var(--muted);text-align:left}
-body.shield .wrap,body.shield .tabbar{visibility:hidden}
-html.locked .wrap,html.locked .tabbar{visibility:hidden}
+body.shield .wrap,body.shield .tabbar,body.shield .dock{visibility:hidden}
+html.locked .wrap,html.locked .tabbar,html.locked .dock{visibility:hidden}
 #insightCard{margin-top:16px}
 .note{display:flex;flex-direction:column;gap:10px;background:var(--surface);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;font-size:15px}
 .note .notebtns{display:flex;gap:8px}
@@ -536,13 +536,12 @@ h1 span{transition:opacity .25s}
 :root[data-theme="dark"] .island{box-shadow:0 0 0 .5px rgba(255,255,255,.24),0 8px 28px rgba(0,0,0,.6)}
 .island[data-state="live"],.island[data-state="msg"],.island[data-state="panel"]{opacity:1;transform:translateX(-50%)}
 .island[data-state="live"],.island[data-state="panel"]{pointer-events:auto}
-.island[data-state="panel"]{border-radius:30px}
 .island[data-state="msg"]{border-radius:24px}
-body.sheet-open .island[data-state="live"],body.kp-on .island[data-state="live"]{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.5)}
-html.locked .island,body.shield .island{display:none}
+body.sheet-open .island[data-state="live"],body.kp-on .island[data-state="live"],body.sheet-open .island[data-state="panel"],body.kp-on .island[data-state="panel"]{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.5)}
+html.locked .island,body.shield .island,html.locked .di-panel,body.shield .di-panel,html.locked .di-scrim,body.shield .di-scrim,body.sheet-open .di-panel,body.sheet-open .di-scrim{display:none}
 .island .di-v,.island .toast.show{position:absolute;top:0;left:50%;z-index:60;width:max-content;max-width:calc(100vw - 24px);margin:0;opacity:0;filter:blur(6px);transform:translateX(-50%) scale(.92);transition:opacity .2s,filter .26s,transform .36s var(--ease);pointer-events:none;background:transparent;box-shadow:none;border-radius:0;color:#fff}
-.island[data-state="live"] .di-live,.island[data-state="msg"] .toast,.island[data-state="panel"] .di-panel{opacity:1;filter:none;transform:translateX(-50%)}
-.island[data-state="live"] .di-live,.island[data-state="panel"] .di-panel{pointer-events:auto}
+.island[data-state="live"] .di-live,.island[data-state="panel"] .di-live,.island[data-state="msg"] .toast{opacity:1;filter:none;transform:translateX(-50%)}
+.island[data-state="live"] .di-live,.island[data-state="panel"] .di-live{pointer-events:auto}
 .island .toast{display:flex;align-items:center;gap:10px;padding:10px 20px 10px 12px}
 .island .toast small{color:rgba(255,255,255,.64)}
 .island .toast small.tw{color:#ff9f0a}.island .toast small.tw.bad{color:#ff6961}
@@ -550,7 +549,6 @@ html.locked .island,body.shield .island{display:none}
 .di-live .di-ic{display:flex;color:#5eb0ff}.di-live .di-ic .ic{width:18px;height:18px}
 .di-tx.good,.di-big.good{color:#30d158}.di-tx.warn,.di-big.warn{color:#ff9f0a}
 .di-more{font-size:12px;color:rgba(255,255,255,.6)}
-.island .di-panel{width:min(340px,calc(100vw - 24px));padding:16px 16px 14px;text-align:left}
 .di-act+.di-act{margin-top:14px;padding-top:14px;border-top:.5px solid rgba(255,255,255,.2)}
 .di-h{display:flex;align-items:center;gap:12px}
 .di-h .di-ic{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:#5eb0ff;flex:none}.di-h .di-ic .ic{width:22px;height:22px}
@@ -565,7 +563,7 @@ html.locked .island,body.shield .island{display:none}
 .di-btns button.warn{background:#ff9f0a;color:#000}
 
 /* ---- the bottom bar floats; the chosen tab has a capsule that slides ---- */
-.tabbar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0;padding:0 14px;bottom:max(calc(env(safe-area-inset-bottom) - 12px),10px);pointer-events:none}
+.tabbar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0;padding:0 14px;bottom:var(--tabb);pointer-events:none}
 .tabbar .in{position:relative;max-width:420px;padding:5px;border-radius:32px;pointer-events:auto;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 34px rgba(0,0,0,.16),0 0 0 .5px var(--line)}
 .tabbar .in::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:27px;background:var(--tint);transition:transform .45s var(--spring2)}
 .tabbar .in:has(button:nth-child(2)[aria-selected="true"])::before{transform:translateX(100%)}
@@ -573,7 +571,6 @@ html.locked .island,body.shield .island{display:none}
 .tabbar .in:has(button:nth-child(4)[aria-selected="true"])::before{transform:translateX(300%)}
 .tabbar button{position:relative;padding:6px 2px 5px;border-radius:27px}
 .tabbar button svg{width:25px;height:25px}
-.undobar{bottom:calc(env(safe-area-inset-bottom) + 86px)}
 
 /* ---- switches: the white piece slides to the chosen one ---- */
 .subnav,#homeCats{position:relative;background:rgba(118,118,128,.14)}
@@ -604,6 +601,89 @@ input,select,textarea{border-radius:12px}
 @keyframes sheetdown{to{transform:translateY(100%)}}
 @media (min-width:760px){.sheet.closing .shpanel{animation-name:sheetfade}}
 @keyframes sheetfade{to{opacity:0;transform:translateY(24px)}}
+
+/* ================= one-hand layout: look at the top, tap at the bottom ================= */
+:root{--tabb:max(calc(env(safe-area-inset-bottom) - 12px),10px);--dockb:calc(var(--tabb) + 68px)}
+
+/* ---- the switches (pages of a group, home categories) float in one row just above the bottom bar ---- */
+.dock{position:fixed;left:0;right:0;bottom:var(--dockb);z-index:10;padding:0 14px;display:flex;justify-content:center;pointer-events:none}
+.dock .subnav,.dock #homeCats{pointer-events:auto;width:100%;max-width:420px;margin:0;padding:3px;border-radius:21px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 8px 26px rgba(0,0,0,.13),0 0 0 .5px var(--line)}
+.dock .subnav::before,.dock #homeCats::before{border-radius:18px;background:var(--tint);box-shadow:none}
+.dock .subnav button,.dock #homeCats button{border-radius:18px;padding:8px 4px;font-size:14px;color:var(--muted);font-weight:500}
+.dock .subnav button[aria-selected="true"],.dock #homeCats button[aria-pressed="true"]{color:var(--accent);font-weight:600}
+.dock .subnav.many button{font-size:13px;padding:8px 2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dock .subnav::before,:root:not([data-theme="light"]) .dock #homeCats::before{background:var(--tint)}}
+:root[data-theme="dark"] .dock .subnav::before,:root[data-theme="dark"] .dock #homeCats::before{background:var(--tint)}
+#homeCats.away{display:none}
+body.kp-on .dock{opacity:0;pointer-events:none}body.kp-on .dock *{pointer-events:none}
+body.has-dock:not(.kp-on) .wrap,body.on-home:not(.kp-on) .wrap{padding-bottom:calc(var(--dockb) + 54px)}
+@media print{.dock{display:none}}
+/* the "undo" bar takes the place of that row for a few seconds: in reach, and it covers no button */
+.undobar{bottom:var(--dockb);min-width:min(420px,calc(100vw - 28px));min-height:40px;justify-content:space-between;border-radius:21px;padding:6px 8px 6px 18px}
+
+/* a card that slides in from the side must not make the page wider for a moment (the bars at the bottom would jump) */
+.wrap{overflow-x:clip}
+/* ---- the home page: the cards sit at the bottom of the screen; what is left above them shows the date ---- */
+.hhero{display:none}
+@media (max-width:759px){
+  .wrap{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  #p-log:not([hidden]){flex:1 0 auto;min-height:0}
+  .hhero{display:flex;flex-direction:column;justify-content:flex-end;order:-1;flex:1 1 0;min-height:0;overflow:hidden;container-type:size}
+  .hhin{display:none;padding:0 4px 14px}
+  .hhin small{display:block;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em;text-transform:uppercase}
+  .hhin b{display:block;font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+  @container (min-height:84px){.hhin{display:block;animation:rise .4s var(--ease) both}}
+}
+
+/* ---- the island's card comes up from the bottom ---- */
+.di-scrim{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .25s}
+.di-scrim.on{opacity:1;pointer-events:auto}
+.di-panel{position:fixed;left:0;right:0;bottom:var(--dockb);z-index:61;margin:0 auto;width:min(420px,calc(100vw - 28px));padding:10px 16px 16px;border-radius:30px;background:#000;color:#fff;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.4);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(46px) scale(.94);transform-origin:50% 100%;transition:opacity .2s,transform .42s var(--spring2),visibility 0s .3s;touch-action:none}
+.di-panel.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .2s,transform .42s var(--spring2),visibility 0s}
+.di-panel::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .di-panel{box-shadow:0 0 0 .5px rgba(255,255,255,.24),0 18px 50px rgba(0,0,0,.6)}}
+:root[data-theme="dark"] .di-panel{box-shadow:0 0 0 .5px rgba(255,255,255,.24),0 18px 50px rgba(0,0,0,.6)}
+.di-panel .di-btns button{height:50px;border-radius:25px;font-size:16px}
+@media (prefers-reduced-motion:reduce){.di-panel{transition:opacity .15s;transform:none}}
+
+/* ---- a message with a look: a warning (a habit to cut down) and encouragement (a good habit) ---- */
+.toast .tfx{position:relative;display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none}
+.tfx.tbad{border-radius:50%;background:#ff453a;animation:tpulse .45s .08s ease-out 2}
+.tfx.tbad svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
+@keyframes tpulse{50%{transform:scale(1.22);box-shadow:0 0 0 6px rgba(255,69,58,.28)}}
+.tfx.tgood>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:3.6}
+.tfx.tgood .tr0{stroke:rgba(255,255,255,.18)}
+.tfx.tgood .tr1{stroke:#64d2ff;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--o);animation:tring .9s .12s var(--ease) backwards}
+@keyframes tring{from{stroke-dashoffset:var(--o0)}}
+.tfx.tgood .tfi{position:relative;display:flex;color:#64d2ff}.tfx.tgood .tfi .ic{width:15px;height:15px}
+.tfx.tgood.done .tr1{stroke:#30d158}.tfx.tgood.done .tfi{color:#30d158;animation:tdone .5s .5s var(--spring2) backwards}.tfx.tgood.done .tfi .ic{stroke-width:3}
+@keyframes tdone{from{transform:scale(0)}}
+.toast .tbub{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.tbub i{position:absolute;left:var(--x);bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:rgba(100,210,255,.6);animation:tbub 1.5s var(--d) ease-in both}
+@keyframes tbub{0%{transform:translateY(0);opacity:0}18%{opacity:1}100%{transform:translateY(-74px);opacity:0}}
+.island .toast[data-tone="good"] .tick{background:#30d158}
+.island .toast small.tw.cheer{color:#64d2ff}
+:root .island[data-state][data-tone="bad"]{background:#210907;box-shadow:0 0 0 1.5px #ff453a,0 10px 34px rgba(255,69,58,.5);animation:dishake .56s cubic-bezier(.36,.07,.19,.97)}
+:root .island[data-state][data-tone="good"]{box-shadow:0 0 0 1.5px rgba(100,210,255,.75),0 10px 34px rgba(10,132,255,.42);animation:dihop .62s var(--spring2)}
+@keyframes dishake{0%,100%{transform:translateX(-50%)}14%{transform:translateX(calc(-50% - 10px))}28%{transform:translateX(calc(-50% + 9px))}42%{transform:translateX(calc(-50% - 7px))}56%{transform:translateX(calc(-50% + 5px))}70%{transform:translateX(calc(-50% - 3px))}84%{transform:translateX(calc(-50% + 2px))}}
+@keyframes dihop{0%{transform:translateX(-50%) scale(.9)}45%{transform:translateX(-50%) translateY(4px) scale(1.06)}100%{transform:translateX(-50%)}}
+.confetti.lite{position:fixed;z-index:59}
+
+/* the chip that was tapped answers too */
+.cchip{overflow:hidden}
+.cchip .cbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(118,118,128,.16)}
+.cchip .cbar i{display:block;height:100%;width:var(--w);border-radius:0 2px 2px 0;background:var(--accent);animation:cbar .7s var(--ease)}
+@keyframes cbar{from{width:var(--w0)}}
+.cchip .cbar.done i{background:var(--good)}.cchip .cbar.near i{background:var(--warn)}.cchip .cbar.over i{background:var(--bad)}
+.cchip.fx-bad{animation:chshake .5s cubic-bezier(.36,.07,.19,.97);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.cchip.fx-bad .cv{color:var(--bad)}
+@keyframes chshake{0%,100%{transform:none}15%{transform:translateX(-6px)}30%{transform:translateX(5px)}45%{transform:translateX(-4px)}60%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+.cchip.fx-good::after{content:"";position:absolute;left:0;right:0;bottom:0;height:100%;background:linear-gradient(to top,rgba(10,132,255,.26),rgba(10,132,255,0));transform-origin:50% 100%;animation:chwave .9s var(--ease) both;pointer-events:none}
+@keyframes chwave{0%{transform:scaleY(0);opacity:1}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.cfloat{position:absolute;right:12px;bottom:10px;font-size:13px;font-weight:700;font-family:var(--num);color:var(--accent);pointer-events:none;animation:cfloat .9s ease-out both}
+.cfloat.bad{color:var(--bad)}
+@keyframes cfloat{0%{transform:translateY(8px);opacity:0}25%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
+@media (prefers-reduced-motion:reduce){:root .island[data-state][data-tone]{animation:none}.tfx.tbad,.tfx.tgood .tr1,.tfx.tgood.done .tfi,.cchip.fx-bad,.cchip.fx-good::after,.cchip .cbar i,.cfloat{animation:none}.cfloat{display:none}}
 </style>
 </head>
 <body>
