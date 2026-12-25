@@ -469,5 +469,12 @@ PL.module({
     tpl:{"有氧 {0}–{1} 分钟":"Cardio {0}–{1} min","{0} 套": "Routine {0}", "{0} 组": "{0} sets", "上次每组都做到了 {0}，这次可以加一点重量": "Every set last time reached {0} - try a little more weight", "上次每组都做到了 {0}，可以试试更难的版本": "Every set last time reached {0} - try a harder version", "看不懂这一行：{0}": "Can't read this line: {0}", "力量训练 {0} 套完成": "Strength - routine {0} done", "{0} 组 · 本周共 {1} 分钟": "{0} sets · {1} min this week", "🎉 新纪录：{0}": "🎉 New record: {0}", "最近 {0} kg · 纪录 {1} kg": "Latest {0} kg · record {1} kg", "{0} 次": "{0}×","{0} 分钟":"{0} min","{0} 小时":"{0} h","{0} 小时 {1} 分":"{0} h {1} min","{0}月{1}日":"{0}/{1}","{0} 次 · {1}":"{0}× · {1}","{0} +{1} 分钟":"{0} +{1} min","本周共 {0} 分钟":"{0} min this week","🎉 本周目标达成：{0} 分钟":"🎉 Weekly goal reached: {0} min","每周目标 {0} 分钟":"Weekly goal {0} min"}
   }
 });
+/* a running workout timer stays in the island at the top of every page */
+if(PL.island)PL.island.live("workout",function(){
+  var t=timer();if(!t)return null;
+  var ty=type(t.type);
+  return {icon:ty.icon,text:clock(Date.now()-t.t0),title:tl("进行中")+" · "+tl(ty.name),
+    actions:[{label:tl("结束"),run:function(){tab("workout");stopTimer()}},{label:tl("打开"),go:"workout"}]};
+});
 PL.workout={stats:stats,sessions:sessions,timer:timer};
 })();

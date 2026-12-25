@@ -494,11 +494,123 @@ body.kp-on .wrap{padding-bottom:calc(var(--kph) + 24px)}
 body.kp-on .shpanel{bottom:var(--kph);max-height:calc(100vh - var(--kph) - 40px);max-height:calc(100dvh - var(--kph) - 40px);padding-bottom:0}
 body.kp-on .shtall{height:auto}
 @media (min-width:760px){body.kp-on .shpanel{bottom:auto;top:3vh}}
+
+/* ================= redesign: start screen, island, floating bar, depth ================= */
+html{background:var(--bg)}
+:root{--spring2:cubic-bezier(.32,1.28,.5,1);--num:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:none}}
+:root[data-theme="dark"]{--shadow:none}
+button,a,summary,label{touch-action:manipulation}
+
+/* ---- start screen ---- */
+#splash{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .34s ease-out}
+#splash.out{opacity:0}
+.spl{display:flex;flex-direction:column;align-items:center;gap:16px;transition:transform .42s var(--ease)}
+#splash.out .spl{transform:scale(1.14)}
+.spl .mark{width:96px;height:96px;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.22),0 0 0 .5px rgba(255,255,255,.14);animation:splpop .5s var(--spring2) both}
+.spl b{font-size:20px;font-weight:700;letter-spacing:-.01em;animation:rise .45s .12s var(--ease) both}
+.spl .mb1,.spl .mb2,.spl .mb3{transform-box:fill-box;transform-origin:50% 100%;animation:splbar .5s var(--spring2) both}
+.spl .mb1{animation-delay:.1s}.spl .mb2{animation-delay:.18s}.spl .mb3{animation-delay:.26s}
+.spl .mpk{animation:splpk .42s var(--ease) both}
+@keyframes splpop{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:none}}
+@keyframes splbar{from{transform:scaleY(.25)}to{transform:none}}
+@keyframes splpk{from{transform:translateY(26px)}to{transform:none}}
+
+/* ---- header ---- */
+h1{display:flex;align-items:center;gap:9px;min-height:30px}
+h1 .mark{width:28px;height:28px;border-radius:7px;flex:none}
+h1 span{transition:opacity .25s}
+@media (max-width:540px){body.has-live h1 span{opacity:0}}
+.sync{display:flex;align-items:center;gap:6px;margin-top:4px}
+.sync::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--good);flex:none}
+.sync.err::before{background:var(--warn)}
+.sync[data-st="off"]::before{background:var(--muted);opacity:.6}
+.sync[data-st="busy"]::before{animation:syncdot .9s ease-in-out infinite alternate}
+@keyframes syncdot{to{opacity:.25;transform:scale(.7)}}
+.subnav.many button{font-size:13px;padding:7px 2px;letter-spacing:-.01em}
+.qtile.qother .qn{font-size:14px;letter-spacing:-.01em}
+
+/* ---- the island ---- */
+.island{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);z-index:60;width:120px;height:36px;transform:translateX(-50%) scale(.5);opacity:0;pointer-events:none;background:#000;color:#fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.24);transition:width .5s var(--spring2),height .5s var(--spring2),border-radius .4s var(--ease),opacity .22s,transform .45s var(--spring2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .island{box-shadow:0 0 0 .5px rgba(255,255,255,.24),0 8px 28px rgba(0,0,0,.6)}}
+:root[data-theme="dark"] .island{box-shadow:0 0 0 .5px rgba(255,255,255,.24),0 8px 28px rgba(0,0,0,.6)}
+.island[data-state="live"],.island[data-state="msg"],.island[data-state="panel"]{opacity:1;transform:translateX(-50%)}
+.island[data-state="live"],.island[data-state="panel"]{pointer-events:auto}
+.island[data-state="panel"]{border-radius:30px}
+.island[data-state="msg"]{border-radius:24px}
+body.sheet-open .island[data-state="live"],body.kp-on .island[data-state="live"]{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.5)}
+html.locked .island,body.shield .island{display:none}
+.island .di-v,.island .toast.show{position:absolute;top:0;left:50%;z-index:60;width:max-content;max-width:calc(100vw - 24px);margin:0;opacity:0;filter:blur(6px);transform:translateX(-50%) scale(.92);transition:opacity .2s,filter .26s,transform .36s var(--ease);pointer-events:none;background:transparent;box-shadow:none;border-radius:0;color:#fff}
+.island[data-state="live"] .di-live,.island[data-state="msg"] .toast,.island[data-state="panel"] .di-panel{opacity:1;filter:none;transform:translateX(-50%)}
+.island[data-state="live"] .di-live,.island[data-state="panel"] .di-panel{pointer-events:auto}
+.island .toast{display:flex;align-items:center;gap:10px;padding:10px 20px 10px 12px}
+.island .toast small{color:rgba(255,255,255,.64)}
+.island .toast small.tw{color:#ff9f0a}.island .toast small.tw.bad{color:#ff6961}
+.di-live{display:flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 11px;border:0;font:inherit;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;font-family:var(--num);cursor:pointer;white-space:nowrap}
+.di-live .di-ic{display:flex;color:#5eb0ff}.di-live .di-ic .ic{width:18px;height:18px}
+.di-tx.good,.di-big.good{color:#30d158}.di-tx.warn,.di-big.warn{color:#ff9f0a}
+.di-more{font-size:12px;color:rgba(255,255,255,.6)}
+.island .di-panel{width:min(340px,calc(100vw - 24px));padding:16px 16px 14px;text-align:left}
+.di-act+.di-act{margin-top:14px;padding-top:14px;border-top:.5px solid rgba(255,255,255,.2)}
+.di-h{display:flex;align-items:center;gap:12px}
+.di-h .di-ic{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:#5eb0ff;flex:none}.di-h .di-ic .ic{width:22px;height:22px}
+.di-t{min-width:0}.di-t small{display:block;font-size:13px;color:rgba(255,255,255,.64)}
+.di-big{display:block;font-size:30px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--num);letter-spacing:-.01em}
+.di-rows{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.di-rows div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
+.di-rows small{display:block;font-size:12px;color:rgba(255,255,255,.64)}.di-rows b{font-size:17px;font-variant-numeric:tabular-nums}
+.di-btns{display:flex;gap:8px;margin-top:12px}
+.di-btns button{flex:1;min-width:0;height:42px;border:0;border-radius:21px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:transform .2s var(--spring),opacity .2s}
+.di-btns button:active{transform:scale(.95);opacity:.8}
+.di-btns button.warn{background:#ff9f0a;color:#000}
+
+/* ---- the bottom bar floats; the chosen tab has a capsule that slides ---- */
+.tabbar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0;padding:0 14px;bottom:max(calc(env(safe-area-inset-bottom) - 12px),10px);pointer-events:none}
+.tabbar .in{position:relative;max-width:420px;padding:5px;border-radius:32px;pointer-events:auto;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 34px rgba(0,0,0,.16),0 0 0 .5px var(--line)}
+.tabbar .in::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:27px;background:var(--tint);transition:transform .45s var(--spring2)}
+.tabbar .in:has(button:nth-child(2)[aria-selected="true"])::before{transform:translateX(100%)}
+.tabbar .in:has(button:nth-child(3)[aria-selected="true"])::before{transform:translateX(200%)}
+.tabbar .in:has(button:nth-child(4)[aria-selected="true"])::before{transform:translateX(300%)}
+.tabbar button{position:relative;padding:6px 2px 5px;border-radius:27px}
+.tabbar button svg{width:25px;height:25px}
+.undobar{bottom:calc(env(safe-area-inset-bottom) + 86px)}
+
+/* ---- switches: the white piece slides to the chosen one ---- */
+.subnav,#homeCats{position:relative;background:rgba(118,118,128,.14)}
+.subnav::before,#homeCats::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px - (var(--n,1) - 1)*2px)/var(--n,1));transform:translateX(calc(var(--i,0)*(100% + 2px)));border-radius:8px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04);transition:transform .4s var(--spring2)}
+#homeCats{padding:3px;border-radius:10px}
+#homeCats::before{border-radius:8px}
+.subnav button,#homeCats button{position:relative}
+.subnav button[aria-selected="true"],#homeCats button[aria-pressed="true"]{background:transparent;box-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .subnav::before,:root:not([data-theme="light"]) #homeCats::before{background:#636366}}
+:root[data-theme="dark"] .subnav::before,:root[data-theme="dark"] #homeCats::before{background:#636366}
+
+/* ---- depth, corners, numbers ---- */
+:root{--radius:20px}
+.card,.rowlist,.note{border-radius:20px;box-shadow:var(--shadow)}
+.shbody>.card{box-shadow:none;border-radius:0}
+.cchip,.wkplan,.wktimer,.qtile,.wktypes button,.stat div,.stat button,.rate,.homerow{border-radius:14px}
+.btn{border-radius:14px}.btn.small{border-radius:12px}
+input,select,textarea{border-radius:12px}
+.shpanel{border-radius:26px 26px 0 0}
+@media (min-width:760px){.shpanel{border-radius:26px}}
+.fbig,.hero,.wbig,.tcbig,.tcpbig,.pgbig,.bdbig,.slbig,.cchip .cv,.ctr .cv,.ctrov .cv,.wkrc b,.lkpad button,.kpkeys button,.celebrate .amt2,.tcstats b,.wktimer b{font-family:var(--num)}
+.qtile{box-shadow:inset 0 0 0 .5px var(--line)}
+
+/* ---- a pop-out window slides away when it closes ---- */
+.sheet.closing{display:block;pointer-events:none}
+.sheet.closing .shpanel{animation:sheetdown .24s cubic-bezier(.4,0,1,1) forwards}
+.sheet.closing .shbg{animation:fadeout .24s ease-in forwards}
+@keyframes sheetdown{to{transform:translateY(100%)}}
+@media (min-width:760px){.sheet.closing .shpanel{animation-name:sheetfade}}
+@keyframes sheetfade{to{opacity:0;transform:translateY(24px)}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="spl"><svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c2e"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="sb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4da3ff"/><stop offset="1" stop-color="#0a84ff"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#sg)"/><rect class="mb1" x="156" y="190" width="52" height="120" rx="26" fill="#fff" opacity=".42"/><rect class="mb2" x="230" y="142" width="52" height="170" rx="26" fill="#fff" opacity=".7"/><rect class="mb3" x="304" y="94" width="52" height="220" rx="26" fill="url(#sb)"/><path class="mpk" d="M118 244h276v102a62 62 0 0 1-62 62H180a62 62 0 0 1-62-62z" fill="#fff"/><path class="mst" d="M146 276v66a38 38 0 0 0 38 38h144a38 38 0 0 0 38-38v-66" fill="none" stroke="#c7c7cc" stroke-width="7" stroke-linecap="round" stroke-dasharray="16 15"/></svg><b>Pocket Ledger</b></div></div>
+<script>setTimeout(function(){var s=document.getElementById("splash");if(s&&s.parentNode)s.parentNode.removeChild(s)},5000)</script>
 <div class="wrap">
-  <div class="hdr"><h1>Pocket Ledger</h1><div class="hbtns"><button class="lkbtn" id="lockBtn" hidden>🔒 锁定</button></div></div>
+  <div class="hdr"><h1><svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c2e"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4da3ff"/><stop offset="1" stop-color="#0a84ff"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#hg)"/><rect class="mb1" x="156" y="190" width="52" height="120" rx="26" fill="#fff" opacity=".42"/><rect class="mb2" x="230" y="142" width="52" height="170" rx="26" fill="#fff" opacity=".7"/><rect class="mb3" x="304" y="94" width="52" height="220" rx="26" fill="url(#hb)"/><path class="mpk" d="M118 244h276v102a62 62 0 0 1-62 62H180a62 62 0 0 1-62-62z" fill="#fff"/><path class="mst" d="M146 276v66a38 38 0 0 0 38 38h144a38 38 0 0 0 38-38v-66" fill="none" stroke="#c7c7cc" stroke-width="7" stroke-linecap="round" stroke-dasharray="16 15"/></svg><span>Pocket Ledger</span></h1><div class="hbtns"><button class="lkbtn" id="lockBtn" hidden>🔒 锁定</button></div></div>
   <p class="sync" id="syncBar" role="button" tabindex="0" style="cursor:pointer">未连接 Google Sheet（只存在本机）</p>
 
   <div class="subnav" id="subnav" role="tablist" hidden></div>
@@ -821,6 +933,7 @@ body.kp-on .shtall{height:auto}
 <script src="js/i18n-en.js"></script>
 <script src="js/core.js"></script>
 <script src="js/records.js"></script>
+<script src="js/island.js"></script>
 <script src="js/lock.js"></script>
 <script src="js/money.js"></script>
 <script src="js/timecard.js"></script>

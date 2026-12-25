@@ -34,7 +34,7 @@ function defs(){
 function def(id){return defs().filter(function(d){return d.id===id})[0]||null}
 /* taps grouped as {counterId: {date: [rows]}} */
 function index(){
-  var ix={};PL.rec.list("counter").forEach(function(r){var m=ix[r.text]=ix[r.text]||{};(m[r.date]=m[r.date]||[]).push(r)});return ix;
+  return PL.rec.memo("counter.index",function(){var ix={};PL.rec.list("counter").forEach(function(r){var m=ix[r.text]=ix[r.text]||{};(m[r.date]=m[r.date]||[]).push(r)});return ix});
 }
 function sum(rows){var t=0;(rows||[]).forEach(function(r){t+=r.val});return Math.round(t*1000)/1000}
 function addDays(date,n){var d=new Date(date+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}

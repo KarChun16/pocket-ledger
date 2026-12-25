@@ -69,6 +69,7 @@ var sheetStack=[],sheetOpener=null;
 function sheetOpen(name){return sheetStack.indexOf(name)>=0}
 function openSheet(name,opener){
   var el=$("sheet"+name);if(!el)return;
+  el.classList.remove("closing");
   if(!sheetOpen(name)){sheetStack.push(name);el.classList.add("on");sheetOpener=opener||document.activeElement}
   document.body.classList.add("sheet-open");applyInert();
   el.style.zIndex=50+sheetStack.length;
@@ -77,7 +78,11 @@ function openSheet(name,opener){
 }
 function closeSheet(name){
   var i=sheetStack.indexOf(name);if(i<0)return;
-  sheetStack.splice(i,1);$("sheet"+name).classList.remove("on");
+  var el=$("sheet"+name);
+  sheetStack.splice(i,1);el.classList.remove("on");
+  /* it is closed at once (nothing in it can be tapped any more); only the picture slides away. A window that was pulled down is already off screen. */
+  if(el.hasAttribute("data-noanim"))el.removeAttribute("data-noanim");
+  else if(!reduceMotion()){el.classList.add("closing");setTimeout(function(){el.classList.remove("closing")},240)}
   PL.emit("sheet:close",name);
   if(!sheetStack.length)document.body.classList.remove("sheet-open");
   applyInert();
@@ -163,7 +168,8 @@ function queue(op){if(op)S.pending.push(op);save();clearTimeout(timer);timer=set
 function syncUI(){
   refreshPops();
   var el=$("syncBar"),n=S.pending.length+(S.setDirty?1:0);
-  if(!C.url||!C.token){el.textContent="未连接 Google Sheet（只存在本机）";el.className="sync";return}
+  if(!C.url||!C.token){el.textContent="未连接 Google Sheet（只存在本机）";el.className="sync";el.setAttribute("data-st","off");return}
+  el.setAttribute("data-st",lastErr?"err":syncing?"busy":"ok");
   if(lastErr){el.textContent=tl("同步失败，已存本机{0}：稍后会自动重试",n?tl("（{0} 项待同步）",n):"");el.className="sync err";return}
   el.className="sync";
   var old=recBackend===false&&S.pending.some(isRecOp);     /* the sheet script does not know Records yet: say so, instead of waiting in silence */
@@ -210,6 +216,7 @@ function drawSubnav(){
   if(g.pages.length>1){
     sn.hidden=false;
     sn.innerHTML=g.pages.map(function(p){return '<button role="tab" data-t="'+p+'" aria-selected="'+(p===cur)+'">'+esc(PAGE_LABEL[p]||p)+'</button>'}).join("");
+    sn.classList.toggle("many",g.pages.length>=5);sn.style.setProperty("--n",g.pages.length);sn.style.setProperty("--i",Math.max(0,g.pages.indexOf(cur)));
   }else{sn.hidden=true;sn.innerHTML=""}
 }
 function motion(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);el.addEventListener("animationend",function f(e){if(e.target!==el)return;el.classList.remove(cls);el.removeEventListener("animationend",f)})}
@@ -381,7 +388,8 @@ var ICONS=(function(){
   "📅":'<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/>',
   "👁":'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   "🙈":'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12zM4 20L20 4"/>',
-  "⚡":'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'
+  "⚡":'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  "⏱":'<circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 2M9.500 3h5"/>'
 }})();
 PL.icon=function(e){
   var p=ICONS[String(e||"").replace(/\uFE0F/g,"")];
@@ -463,7 +471,7 @@ function applyHome(){
   homeOrder().forEach(function(id){var el=$(id);if(el)el.classList.toggle("home-cat-off",cats.length>1&&homeCatOf(id)!==cur)});
   ["weekBanner","debtAlert"].forEach(function(id){var el=$(id);if(el)el.classList.toggle("home-cat-off",cats.length>1&&cur!=="money")});
   var bar=$("homeCats");
-  if(bar){bar.hidden=cats.length<2;bar.innerHTML=cats.map(function(c){return '<button data-hcat="'+c.id+'" aria-pressed="'+(c.id===cur)+'">'+esc(tl(c.label))+'</button>'}).join("");if(LANG==="en")trNode(bar)}
+  if(bar){bar.style.setProperty("--n",Math.max(1,cats.length));bar.style.setProperty("--i",Math.max(0,cats.map(function(c){return c.id}).indexOf(cur)));bar.hidden=cats.length<2;bar.innerHTML=cats.map(function(c){return '<button data-hcat="'+c.id+'" aria-pressed="'+(c.id===cur)+'">'+esc(tl(c.label))+'</button>'}).join("");if(LANG==="en")trNode(bar)}
   PL._homeCats=cats.map(function(c){return c.id});PL._homeCur=cur;
 }
 function setHomeCat(id){
@@ -605,7 +613,7 @@ PL.module({
     p.style.transition="transform .2s ease-out";p.style.transform=go?"translateY(100%)":"";
     dragging=false;
     setTimeout(function(){
-      if(go){var b=s.querySelector(".shbar [data-close]");if(b)b.click()}
+      if(go){var b=s.querySelector(".shbar [data-close]");if(b){s.setAttribute("data-noanim","1");b.click();s.removeAttribute("data-noanim")}}
       reset();
     },200);
   }

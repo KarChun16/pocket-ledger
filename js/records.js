@@ -18,6 +18,18 @@ PL.rec=(function(){
     var extra=o.extra===undefined||o.extra===null?"":(typeof o.extra==="string"?o.extra:JSON.stringify(o.extra));
     return {id:id,mod:mod,date:date,time:time,val:Math.round(val*1000)/1000,text:String(o.text||"").trim().slice(0,200),extra:extra.slice(0,500)};
   }
+  /* one index of the records (by id, by module in time order), rebuilt only after the records change.
+     Every change replaces S.records or changes its length (applyOp, sync, clear), so that pair is the version. */
+  var ix=null;
+  function byTime(a,b){return a.date<b.date?-1:a.date>b.date?1:a.time<b.time?-1:a.time>b.time?1:a.id-b.id}
+  function idx(){
+    var a=S.records;
+    if(ix&&ix.src===a&&ix.n===a.length)return ix;
+    var byId={},byMod={};
+    for(var i=0;i<a.length;i++){var x=a[i],k=String(x.id);if(!(k in byId))byId[k]=x;(byMod[x.mod]=byMod[x.mod]||[]).push(x)}
+    for(var m in byMod)byMod[m].sort(byTime);
+    return ix={src:a,n:a.length,byId:byId,byMod:byMod,memo:{}};
+  }
   function put(row){applyOp({op:"radd",row:row});queue({op:"radd",row:row});PL.emit("data");return row}
   var R={
     /* add a record; o = {mod, date?, time? ("now" ok), val?, text?, extra? (object or string)}; returns the row, or null if it is not valid */
@@ -37,12 +49,16 @@ PL.rec=(function(){
       if(!R.get(id))return false;
       applyOp({op:"rdel",id:id});queue({op:"rdel",id:id});PL.emit("data");return true;
     },
-    get:function(id){return S.records.filter(function(x){return String(x.id)===String(id)})[0]||null},
+    get:function(id){return idx().byId[String(id)]||null},
     /* records of one module, oldest first; f = {from?, to?} (dates, inclusive) */
     list:function(mod,f){
       f=f||{};
-      return S.records.filter(function(x){return x.mod===mod&&(!f.from||x.date>=f.from)&&(!f.to||x.date<=f.to)}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.time<b.time?-1:a.time>b.time?1:a.id-b.id});
+      var all=idx().byMod[mod]||[];
+      if(!f.from&&!f.to)return all.slice();
+      return all.filter(function(x){return (!f.from||x.date>=f.from)&&(!f.to||x.date<=f.to)});
     },
+    /* a value worked out from the records, kept until the records change: PL.rec.memo("name", function(){...}) */
+    memo:function(key,fn){var c=idx().memo;return key in c?c[key]:(c[key]=fn())},
     data:function(row){try{return row.extra?JSON.parse(row.extra):{}}catch(e){return {}}}
   };
   return R;
