@@ -2,7 +2,7 @@
 // Each version has its own complete cache: all files are downloaded first, then the new version takes over in one step,
 // so the page never runs a mix of old and new files. The page reloads itself once when that happens (see init.js).
 // Cross-origin requests (the Apps Script sync) are never touched.
-var CACHE = "pocketledger-shell-v24";
+var CACHE = "pocketledger-shell-v25";
 var SHELL = ["./", "index.html", "js/i18n-en.js", "js/core.js", "js/records.js", "js/lock.js", "js/money.js", "js/counters.js", "js/workout.js", "js/body.js", "js/sleep.js", "js/progress.js", "js/quick.js", "js/today.js", "js/timecard.js", "js/keypad.js", "js/island.js", "js/init.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 // while developing on this computer the files change all the time: always take them from the server
 var DEV = self.location.hostname === "localhost";

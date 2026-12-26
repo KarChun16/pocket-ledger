@@ -623,12 +623,13 @@ body.has-dock:not(.kp-on) .wrap,body.on-home:not(.kp-on) .wrap{padding-bottom:ca
 
 /* a card that slides in from the side must not make the page wider for a moment (the bars at the bottom would jump) */
 .wrap{overflow-x:clip}
-/* ---- the home page: the cards sit at the bottom of the screen; what is left above them shows the date ---- */
+/* ---- the home page: the cards sit at the bottom of the screen; the date and today's numbers sit at the top, right under the header
+        (to look at), and whatever room is left stays empty between the two ---- */
 .hhero{display:none}
 @media (max-width:759px){
   .wrap{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
   #p-log:not([hidden]){flex:1 0 auto;min-height:0}
-  .hhero{display:flex;flex-direction:column;justify-content:flex-end;order:-1;flex:1 1 0;min-height:0;overflow:hidden;container-type:size}
+  .hhero{display:flex;flex-direction:column;justify-content:flex-start;order:-1;flex:1 1 0;min-height:0;overflow:hidden;container-type:size}
   .hhin{display:none;padding:0 4px 14px}
   .hhin small{display:block;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em;text-transform:uppercase}
   .hhin b{display:block;font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
