@@ -684,6 +684,85 @@ body.has-dock:not(.kp-on) .wrap,body.on-home:not(.kp-on) .wrap{padding-bottom:ca
 .cfloat.bad{color:var(--bad)}
 @keyframes cfloat{0%{transform:translateY(8px);opacity:0}25%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
 @media (prefers-reduced-motion:reduce){:root .island[data-state][data-tone]{animation:none}.tfx.tbad,.tfx.tgood .tr1,.tfx.tgood.done .tfi,.cchip.fx-bad,.cchip.fx-good::after,.cchip .cbar i,.cfloat{animation:none}.cfloat{display:none}}
+
+/* ================= the top of the home page: today at a glance (to look at; it takes what room the cards leave) ================= */
+@media (max-width:759px){
+  .hhtiles,.hhtl{display:none}
+  .hhtiles{grid-template-columns:1fr 1fr;gap:8px;padding:0 0 12px}
+  .hhtile{position:relative;overflow:hidden;min-width:0;padding:9px 12px 10px;border-radius:16px;background:rgba(118,118,128,.1)}
+  .hhl{display:flex;align-items:center;gap:5px;font-size:12px;line-height:17px;color:var(--muted);white-space:nowrap;overflow:hidden}
+  .hhl .ic{width:14px;height:14px}
+  .hhv{display:block;font-family:var(--num);font-size:22px;line-height:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;transform-origin:0 50%}
+  .hhv i{font-style:normal;font-size:12px;font-weight:500;color:var(--muted);margin-left:3px}
+  .hhs{display:block;font-size:12px;line-height:17px;min-height:17px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hhtile.good .hhv{color:var(--good)}.hhtile.bad .hhv{color:var(--bad)}
+  .hhbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(118,118,128,.16)}
+  .hhbar i{display:block;height:100%;background:var(--accent);border-radius:0 2px 2px 0}
+  .hhtile.good .hhbar i{background:var(--good)}.hhtile.bad .hhbar i{background:var(--bad)}
+  .hhtl{padding:0 4px 12px}
+  .hhh{display:block;font-size:12px;line-height:18px;font-weight:600;color:var(--muted);margin:0 0 2px}
+  .hhh i{font-style:normal;font-weight:500;opacity:.75;margin-left:2px}
+  .hhtl ul{list-style:none;margin:0;padding:0}
+  .hhtl li{display:flex;align-items:center;gap:8px;height:30px;font-size:14px;border-top:.5px solid var(--line)}
+  .hhtl li:first-child{border-top:0}
+  .hhtl li:nth-child(n+4){display:none}
+  .hht{width:42px;flex:none;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+  .hhi{display:flex;flex:none;color:var(--muted)}.hhi .ic{width:15px;height:15px}
+  .hhx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hha{flex:none;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+  .hhe{font-size:14px;color:var(--muted);padding:6px 0}
+  @container (min-height:256px){.hhtiles{display:grid}}
+  @container (min-height:380px){.hhtl{display:block}}
+  @container (min-height:442px){.hhtl li:nth-child(n+4){display:flex}}
+  /* arriving on the page: the tiles come up one after another; a new line of the log slides in */
+  .pg-in .hhtile{animation:rise .38s var(--ease) backwards}
+  .pg-in .hhtile:nth-child(2){animation-delay:.04s}.pg-in .hhtile:nth-child(3){animation-delay:.08s}.pg-in .hhtile:nth-child(4){animation-delay:.12s}
+  .hhtl li.new{animation:hhnew .5s var(--spring2) backwards}
+  @keyframes hhnew{from{opacity:0;transform:translateX(-14px)}}
+}
+
+/* ================= motion, second pass: everything you can touch answers the touch ================= */
+/* any button without its own rule: it gives a little under the finger and springs back (zero weight: a button's own rule always wins) */
+:where(button,summary,[role="button"]){transition:transform .22s var(--spring),background-color .2s,opacity .2s,box-shadow .2s,color .2s}
+:where(button):active{transform:scale(.96);transition-duration:.08s}
+/* wide rows: a light wash instead of a big squeeze, and the arrow leans forward */
+.ctrov,.tcrow,.pgrow,.tcdrink,.homerow{transition:transform .22s var(--spring),background-color .2s}
+.ctrov:active,.tcrow:active,.pgrow:active,.homerow:active{transform:scale(.985);background-color:var(--tint);transition-duration:.08s}
+.rowbtn .rbc{display:inline-block;transition:transform .25s var(--spring)}
+.rowbtn:active .rbc{transform:translateX(4px)}
+.rowbtn:active{background-color:var(--surface2)}
+/* round buttons: + and −, the small × and pencil */
+.cbtn{transition:transform .3s var(--spring),background-color .2s,opacity .2s}
+.cbtn:active{transform:scale(.8);transition-duration:.08s}
+.cbtn.plus:active{transform:scale(.8) rotate(90deg)}
+.x{transition:transform .25s var(--spring),background-color .2s,color .2s}
+.x:active{transform:scale(.82)}
+/* "tap again to confirm": it asks for attention */
+[data-sure="1"]{animation:sure .45s var(--spring)}
+@keyframes sure{0%{transform:scale(.9)}40%{transform:scale(1.08)}100%{transform:none}}
+/* number pads */
+.kpkeys button,.lkpad button{transition:transform .18s var(--spring),background-color .15s}
+.kpkeys button:active,.lkpad button:active{transform:scale(.9);transition-duration:.05s}
+/* a one-tap expense that was saved: a green tick pops in the corner */
+.qtile.ok::after{content:"";position:absolute;right:8px;bottom:8px;width:20px;height:20px;border-radius:50%;background:var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/13px no-repeat;animation:okdot .95s var(--spring2) both}
+@keyframes okdot{0%{transform:scale(0)}25%{transform:scale(1)}80%{transform:scale(1);opacity:1}100%{transform:scale(.6);opacity:0}}
+/* a page arrives: bars and columns grow into place */
+.pg-in .bar i{transform-origin:0 50%;animation:barin .28s var(--ease) backwards}
+.pg-in .wb i{transform-origin:50% 100%;animation:colin .28s var(--ease) backwards}
+@keyframes barin{from{transform:scaleX(0)}}
+@keyframes colin{from{transform:scaleY(0)}}
+/* a pop-out window: what is inside follows the panel up */
+.sheet.on .shbody>*{animation:rise .42s .05s var(--ease) backwards}
+/* the island's card: its parts come up one after another */
+.di-panel.on .di-h,.di-panel.on .di-rows,.di-panel.on .di-btns{animation:rise .4s var(--ease) backwards}
+.di-panel.on .di-rows{animation-delay:.05s}.di-panel.on .di-btns{animation-delay:.1s}
+/* the switches in the row above the bottom bar: the chosen word settles with a small pop */
+.dock .subnav button[aria-selected="true"],.dock #homeCats button[aria-pressed="true"]{animation:segpop .36s var(--spring)}
+@keyframes segpop{0%{transform:scale(.9)}100%{transform:none}}
+/* ticks and switches */
+input[type="checkbox"],input[type="radio"]{transition:transform .2s var(--spring)}
+input[type="checkbox"]:active,input[type="radio"]:active{transform:scale(.86)}
+select:active{opacity:.7}
 </style>
 </head>
 <body>
@@ -1023,6 +1102,7 @@ body.has-dock:not(.kp-on) .wrap,body.on-home:not(.kp-on) .wrap{padding-bottom:ca
 <script src="js/sleep.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/quick.js"></script>
+<script src="js/today.js"></script>
 <script src="js/keypad.js"></script>
 <script src="js/init.js"></script>
 </body>
