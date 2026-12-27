@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Ledger">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{if(JSON.parse(localStorage.getItem("pocketledger.lock")||"null").hash)document.documentElement.className+=" locked"}catch(e){}</script>
+<script>(function(){var d=document.documentElement,l="soft",t="";try{if(localStorage.getItem("pocketledger.look")==="classic")l="classic";t=localStorage.getItem("pocketledger.theme")||""}catch(e){}d.setAttribute("data-look",l);if(t==="light"||t==="dark")d.setAttribute("data-theme",t)})()</script>
 <style>
 :root{
   --bg:#f2f2f7;--surface:#fff;--surface2:#f2f2f7;--ink:#000;--muted:#8a8a8e;--line:rgba(60,60,67,.18);
@@ -769,6 +770,112 @@ body.has-dock:not(.kp-on) .wrap,body.on-home:not(.kp-on) .wrap{padding-bottom:ca
 input[type="checkbox"],input[type="radio"]{transition:transform .2s var(--spring)}
 input[type="checkbox"]:active,input[type="radio"]:active{transform:scale(.86)}
 select:active{opacity:.7}
+
+/* ================= the soft look: raised and pressed-in surfaces in one colour, thin numbers, orange for what you chose =================
+   <html data-look="soft"> (the default; "classic" is the flat look above). It only changes colours, shadows and weights - no sizes that the layout depends on.
+   --up* = standing up, --in* = pressed in. Light or dark follows the phone, or data-theme when it is chosen in 设置 → 外观. */
+:root[data-look="soft"]{
+  --bg:#e8ebf1;--surface:#e8ebf1;--surface2:#dde1e9;--ink:#2a2f3a;--muted:#7b8394;--line:rgba(110,122,146,.22);
+  --accent:#d8552a;--accent-ink:#fff;--tint:rgba(216,85,42,.12);
+  --warn:#a87400;--warn-bg:rgba(200,150,0,.16);--good:#1f8a4c;--good-bg:rgba(40,170,95,.15);
+  --bad:#cf2238;--bar:rgba(232,235,241,.9);--c3:#cfd5df;--c5:#eba488;--c7:#d8552a;
+  --sd:rgba(160,171,192,.62);--sl:rgba(255,255,255,.92);--fill:#6c7689;--trk:rgba(150,161,182,.3);
+  --up:7px 7px 16px var(--sd),-7px -7px 16px var(--sl);--up-s:4px 4px 9px var(--sd),-4px -4px 9px var(--sl);--up-xs:2.5px 2.5px 6px var(--sd),-2.5px -2.5px 6px var(--sl);
+  --in:inset 3px 3px 6px var(--sd),inset -3px -3px 6px var(--sl);--in-s:inset 2px 2px 4px var(--sd),inset -2px -2px 4px var(--sl);
+  --shadow:var(--up);
+}
+@media (prefers-color-scheme:dark){:root[data-look="soft"]:not([data-theme="light"]){
+  --bg:#25282e;--surface:#25282e;--surface2:#2e3239;--ink:#e7eaf0;--muted:#8e96a6;--line:rgba(255,255,255,.09);
+  --accent:#f08a5a;--accent-ink:#1b1d21;--tint:rgba(240,138,90,.16);
+  --warn:#e2b23c;--warn-bg:rgba(226,178,60,.16);--good:#4cc77e;--good-bg:rgba(76,199,126,.16);
+  --bad:#ff6b6b;--bar:rgba(37,40,46,.9);--c3:#3a3f48;--c5:#a8674c;--c7:#f08a5a;
+  --sd:rgba(0,0,0,.5);--sl:rgba(255,255,255,.055);--fill:#aab2c2;--trk:rgba(255,255,255,.1);}}
+:root[data-look="soft"][data-theme="dark"]{
+  --bg:#25282e;--surface:#25282e;--surface2:#2e3239;--ink:#e7eaf0;--muted:#8e96a6;--line:rgba(255,255,255,.09);
+  --accent:#f08a5a;--accent-ink:#1b1d21;--tint:rgba(240,138,90,.16);
+  --warn:#e2b23c;--warn-bg:rgba(226,178,60,.16);--good:#4cc77e;--good-bg:rgba(76,199,126,.16);
+  --bad:#ff6b6b;--bar:rgba(37,40,46,.9);--c3:#3a3f48;--c5:#a8674c;--c7:#f08a5a;
+  --sd:rgba(0,0,0,.5);--sl:rgba(255,255,255,.055);--fill:#aab2c2;--trk:rgba(255,255,255,.1);}
+/* surfaces that stand up: cards, lists */
+:root[data-look="soft"] .card,:root[data-look="soft"] .rowlist,:root[data-look="soft"] .note{border-radius:26px;margin-bottom:16px}
+:root[data-look="soft"] .shbody>.card{box-shadow:none;border-radius:0;margin-bottom:8px}
+:root[data-look="soft"] .lkreset{box-shadow:var(--in-s)}
+/* fields are pressed in */
+:root[data-look="soft"] input,:root[data-look="soft"] select,:root[data-look="soft"] textarea{background-color:var(--surface);box-shadow:var(--in);border-radius:14px}
+:root[data-look="soft"] input:focus,:root[data-look="soft"] select:focus,:root[data-look="soft"] textarea:focus{outline:1.5px solid var(--accent);outline-offset:0;box-shadow:var(--in)}
+:root[data-look="soft"] input[type=checkbox],:root[data-look="soft"] input[type=radio],:root[data-look="soft"] input[type=checkbox]:focus,:root[data-look="soft"] input[type=radio]:focus{box-shadow:none;background-color:transparent}
+/* buttons stand up and go in under the finger; the colour is in the words, not in the surface */
+:root[data-look="soft"] .btn{background:var(--surface);color:var(--accent);box-shadow:var(--up-s);border-radius:16px}
+:root[data-look="soft"] .btn:active{opacity:1;box-shadow:var(--in-s)}
+:root[data-look="soft"] .btn.ghost{background:var(--surface);color:var(--ink);box-shadow:var(--up-xs)}
+:root[data-look="soft"] .btn.ghost:active{box-shadow:var(--in-s)}
+:root[data-look="soft"] .btn.good{background:var(--surface);color:var(--good)}
+:root[data-look="soft"] .btn.small{border-radius:13px;box-shadow:var(--up-xs)}
+:root[data-look="soft"] .btn.small:active{box-shadow:var(--in-s)}
+:root[data-look="soft"] .btn:disabled{box-shadow:none;opacity:.5}
+:root[data-look="soft"] .tchero .btn.tcmain{background:var(--surface);color:var(--good)}
+:root[data-look="soft"] .tchero .btn.tcmain.orange{background:var(--surface);color:var(--warn)}
+:root[data-look="soft"] .tchero .btn.tcmain.ghost{background:var(--surface);color:var(--muted)}
+:root[data-look="soft"] .lkbtn{background:var(--surface);color:var(--accent);box-shadow:var(--up-xs)}
+:root[data-look="soft"] .lkbtn:active{box-shadow:var(--in-s)}
+:root[data-look="soft"] .qfoot .lkbtn{background:transparent;color:var(--muted);box-shadow:none}
+:root[data-look="soft"] .chip{background:var(--surface);box-shadow:var(--up-xs)}
+:root[data-look="soft"] .chip[aria-pressed="true"]{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:var(--in-s)}
+:root[data-look="soft"] .cbtn,:root[data-look="soft"] .cbtn.plus{background:var(--surface);color:var(--accent);box-shadow:var(--up-xs)}
+:root[data-look="soft"] .cbtn:active{box-shadow:var(--in-s)}
+:root[data-look="soft"] .cbtn:disabled{box-shadow:none}
+/* switches: a pressed-in track, the chosen piece stands up */
+:root[data-look="soft"] .seg{background:var(--surface);box-shadow:var(--in-s);padding:4px;border-radius:13px}
+:root[data-look="soft"] .seg button{border-radius:10px;color:var(--muted)}
+:root[data-look="soft"] .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--up-xs)}
+:root[data-look="soft"] .subnav,:root[data-look="soft"] #homeCats{background:var(--surface);box-shadow:var(--in-s)}
+:root[data-look="soft"] .subnav::before,:root[data-look="soft"] #homeCats::before{background:var(--surface);box-shadow:var(--up-xs)}
+/* the two floating rows at the bottom stand up; the chosen one is pressed in */
+:root[data-look="soft"] .dock .subnav,:root[data-look="soft"] .dock #homeCats{background:var(--bar);box-shadow:var(--up-s),0 0 0 .5px var(--line)}
+:root[data-look="soft"] .dock .subnav::before,:root[data-look="soft"] .dock #homeCats::before{background:transparent;box-shadow:var(--in-s)}
+:root[data-look="soft"] .tabbar .in{background:var(--bar);box-shadow:var(--up-s),0 0 0 .5px var(--line)}
+:root[data-look="soft"] .tabbar .in::before{background:transparent;box-shadow:var(--in-s)}
+/* things you tap stand up */
+:root[data-look="soft"] .qtile,:root[data-look="soft"] .cchip,:root[data-look="soft"] .stat button,:root[data-look="soft"] .homerow,:root[data-look="soft"] .wktypes button,:root[data-look="soft"] .bdtile,:root[data-look="soft"] .wnav .x,:root[data-look="soft"] .wkdur .x,:root[data-look="soft"] .lfdone,:root[data-look="soft"] .kpkeys button,:root[data-look="soft"] .lkpad button{background:var(--surface);box-shadow:var(--up-xs)}
+:root[data-look="soft"] .qtile:active,:root[data-look="soft"] .homerow:active,:root[data-look="soft"] .stat button:active,:root[data-look="soft"] .wnav .x:active,:root[data-look="soft"] .wkdur .x:active,:root[data-look="soft"] .kpkeys button:active,:root[data-look="soft"] .lkpad button:active{background-color:var(--surface);box-shadow:var(--in-s)}
+:root[data-look="soft"] .qtile.ok{background:var(--good-bg)}
+:root[data-look="soft"] .qtile.qother{background:var(--surface);color:var(--accent)}
+:root[data-look="soft"] .cchip.fx-bad{box-shadow:var(--up-xs),inset 0 0 0 1.5px var(--bad)}
+:root[data-look="soft"] .wktypes button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:var(--in-s)}
+:root[data-look="soft"] .bdtile[aria-pressed="true"]{border-color:transparent;box-shadow:var(--in-s)}
+:root[data-look="soft"] .bdtile[aria-pressed="true"] b{color:var(--accent)}
+:root[data-look="soft"] .bdtile:disabled{box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-look="soft"] .lfdone[aria-pressed="true"]{background:var(--surface);color:var(--good);box-shadow:var(--in-s)}
+:root[data-look="soft"] .kpkeys button.on{box-shadow:var(--in-s)}
+:root[data-look="soft"] .kpkeys button:disabled,:root[data-look="soft"] .kpkeys button[data-k="del"],:root[data-look="soft"] .lkpad .sm{background:transparent;box-shadow:none}
+/* things you only read are pressed in */
+:root[data-look="soft"] .stat div,:root[data-look="soft"] .rate,:root[data-look="soft"] .wkplan,:root[data-look="soft"] .tled,:root[data-look="soft"] .wkd i,:root[data-look="soft"] .tcdi,:root[data-look="soft"] .hhtile{background:var(--surface);box-shadow:var(--in-s)}
+:root[data-look="soft"] .rate.on{background:var(--tint)}
+:root[data-look="soft"] .wkplan.done{background:var(--good-bg)}
+:root[data-look="soft"] .wkplan.rest{background:transparent;box-shadow:none}
+:root[data-look="soft"] .wkd.on i{background:var(--surface);color:var(--accent);box-shadow:var(--up-xs)}
+:root[data-look="soft"] .wkd.now i{box-shadow:var(--in-s),0 0 0 1.5px var(--accent)}
+:root[data-look="soft"] .wkd.on.now i{box-shadow:var(--up-xs),0 0 0 1.5px var(--accent)}
+:root[data-look="soft"] .wkd.miss i,:root[data-look="soft"] .wkd.restd i{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+/* bars and rings: a quiet grey fill, so orange stays for what you chose and amber / red for warnings */
+:root[data-look="soft"] .bar{background:var(--surface);box-shadow:var(--in-s)}
+:root[data-look="soft"] .bar i{background:var(--fill)}
+:root[data-look="soft"] .bar i.av,:root[data-look="soft"] .bar i.near{background:var(--warn)}
+:root[data-look="soft"] .bar i.over{background:var(--bad)}
+:root[data-look="soft"] .goalrow.done .bar i{background:var(--good)}
+:root[data-look="soft"] .tcbar,:root[data-look="soft"] .cchip .cbar,:root[data-look="soft"] .hhbar{background:var(--trk)}
+:root[data-look="soft"] .tcbar i,:root[data-look="soft"] .cchip .cbar i,:root[data-look="soft"] .hhbar i{background:var(--fill)}
+:root[data-look="soft"] .cchip .cbar.done i,:root[data-look="soft"] .hhtile.good .hhbar i{background:var(--good)}
+:root[data-look="soft"] .cchip .cbar.near i{background:var(--warn)}
+:root[data-look="soft"] .cchip .cbar.over i,:root[data-look="soft"] .hhtile.bad .hhbar i{background:var(--bad)}
+:root[data-look="soft"] .tcring .trk,:root[data-look="soft"] .wkring .trk{stroke:var(--trk)}
+:root[data-look="soft"] .wb i{background:color-mix(in srgb,var(--fill) 40%,var(--surface))}
+:root[data-look="soft"] .wc.now .wb i{background:var(--accent)}
+:root[data-look="soft"] .wb i.hi,:root[data-look="soft"] .wb i.low,:root[data-look="soft"] .wc.now .wb i.hi,:root[data-look="soft"] .wc.now .wb i.low{background:var(--warn)}
+/* the big numbers are thin */
+:root[data-look="soft"] .hhin b,:root[data-look="soft"] .fbig,:root[data-look="soft"] .wbig,:root[data-look="soft"] .tcbig,:root[data-look="soft"] .tcpbig,:root[data-look="soft"] .pgbig,:root[data-look="soft"] .bdbig,:root[data-look="soft"] .hero{font-weight:300}
+:root[data-look="soft"] .tchero .tcbig{font-weight:600}
+:root[data-look="soft"] .tcrow2 .tcbig{font-weight:400}
 </style>
 </head>
 <body>

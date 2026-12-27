@@ -632,6 +632,41 @@ PL.module({
   en:{exact:{"金额输入":"Amount entry","按分输入":"Cents","用小数点":"Decimal point","按分输入：打 1120 就是 11.20，键盘上不用找小数点":"Type to the cent: 1120 reads 11.20 - no decimal point on the keypad","用在记账、一键按钮的金额、还款和固定支出的金额。关掉后金额栏恢复成带小数点的键盘。":"Used for expense, quick-button, repayment and recurring amounts. Switched off, the amount fields go back to a keypad with a decimal point.","用 app 里的数字键盘":"Use the app's number keypad","关掉后用手机自带的键盘。打字的栏位一直用手机键盘。":"Switched off, the phone's keyboard is used. Text fields always use the phone's keyboard."}}
 });
 
+/* the look: "soft" (raised and pressed-in surfaces, the default) or "classic" (the flat look), and light / dark (follows the phone unless chosen).
+   Kept on this device only. index.html sets the two attributes before the first paint; this keeps the status-bar colour in step and draws the setting. */
+function lookNow(){try{return localStorage.getItem("pocketledger.look")==="classic"?"classic":"soft"}catch(e){return "soft"}}
+function themeNow(){try{var t=localStorage.getItem("pocketledger.theme");return t==="light"||t==="dark"?t:""}catch(e){return ""}}
+function applyLook(){
+  var d=document.documentElement,l=lookNow(),t=themeNow();
+  d.setAttribute("data-look",l);if(t)d.setAttribute("data-theme",t);else d.removeAttribute("data-theme");
+  var m=document.querySelectorAll('meta[name="theme-color"]'),c=l==="soft"?["#e8ebf1","#25282e"]:["#f2f2f7","#000000"];
+  if(m[0])m[0].setAttribute("content",t==="dark"?c[1]:c[0]);if(m[1])m[1].setAttribute("content",t==="light"?c[0]:c[1]);
+}
+applyLook();
+PL.module({
+  id:"lookset",
+  title:"外观",
+  settings:[{id:"lookSet",label:"外观",sub:function(){return tl(lookNow()==="soft"?"柔和":"经典")+" · "+tl({"":"跟随手机",light:"浅色",dark:"深色"}[themeNow()])},
+    html:'<div class="card" id="lookSet"><h2>外观</h2><label>主题</label><div class="seg" id="lookSeg"><button data-lk="soft">柔和</button><button data-lk="classic">经典</button></div><label style="margin-top:14px">明暗</label><div class="seg" id="themeSeg"><button data-th="">跟随手机</button><button data-th="light">浅色</button><button data-th="dark">深色</button></div><p class="msg">柔和：一种颜色的底，卡片凸起来，输入框凹下去。经典：原来的样子。这个选择只存在这台设备上。</p></div>'}],
+  init:function(){
+    function draw(){
+      Array.prototype.forEach.call($("lookSeg").children,function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-lk")===lookNow()))});
+      Array.prototype.forEach.call($("themeSeg").children,function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-th")===themeNow()))});
+    }
+    $("lookSet").addEventListener("click",function(e){
+      var b=e.target.closest&&e.target.closest("button");if(!b)return;
+      try{
+        if(b.hasAttribute("data-lk"))localStorage.setItem("pocketledger.look",b.getAttribute("data-lk"));
+        else if(b.hasAttribute("data-th")){var t=b.getAttribute("data-th");if(t)localStorage.setItem("pocketledger.theme",t);else localStorage.removeItem("pocketledger.theme")}
+        else return;
+      }catch(er){}
+      applyLook();draw();refreshPops();
+    });
+    draw();
+  },
+  en:{exact:{"外观":"Appearance","主题":"Theme","柔和":"Soft","经典":"Classic","明暗":"Light or dark","跟随手机":"Follow the phone","浅色":"Light","深色":"Dark","柔和：一种颜色的底，卡片凸起来，输入框凹下去。经典：原来的样子。这个选择只存在这台设备上。":"Soft: one colour, cards stand up, fields are pressed in. Classic: the look from before. This choice is kept on this device only."}}
+});
+
 /* pull a pop-out window down to close it (the same as its 完成 / 取消 button). The pull starts on the title bar, or anywhere while the content is scrolled to the top. */
 (function(){
   var panel=null,sheet=null,x0=0,y0=0,t0=0,dy=0,dragging=false,dead=false;
