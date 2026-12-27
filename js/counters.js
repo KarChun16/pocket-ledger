@@ -132,10 +132,23 @@ function drawHome(el){
 }
 
 /* ---- detail window ---- */
+/* today's list: the latest first or the earliest first (this device remembers) */
+var SORT="pocketledger.ctrsort";
+function newestFirst(){try{return localStorage.getItem(SORT)==="new"}catch(e){return false}}
+function dayRows(d,rows){
+  return (newestFirst()?rows.slice().reverse():rows).map(function(r){return '<div class="rrow t3"><b>'+esc(r.time||"—")+'</b><div class="amt">'+qty(d,r.val)+'</div><div class="acts"><button class="x" data-ddel="'+r.id+'" aria-label="'+esc(tl("删除这笔"))+'">×</button></div></div>'}).join("");
+}
+function byTime(rows){return (rows||[]).slice().sort(function(a,b){return a.time<b.time?-1:a.time>b.time?1:a.id-b.id})}
+function setSort(v){
+  try{localStorage.setItem(SORT,v)}catch(e){}
+  var d=def(detailId);if(!d)return;
+  $("ctrDay").innerHTML=dayRows(d,byTime((index()[d.id]||{})[today()]));                 /* only the list: a half-typed 补记 stays */
+  Array.prototype.forEach.call($("ctrSort").children,function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-dsort")===v))});
+}
 function drawDetail(){
   var d=def(detailId),body=$("ctrDetailBody");
   if(!d){body.innerHTML="";return}
-  var ix=index()[d.id]||{},t=today(),rows=(ix[t]||[]).slice().sort(function(a,b){return a.time<b.time?-1:a.time>b.time?1:a.id-b.id});
+  var ix=index()[d.id]||{},t=today(),rows=byTime(ix[t]);
   var v=sum(rows),st=state(d,v),pct=d.limit>0&&d.kind!=="none"?Math.min(100,v/d.limit*100):0;
   var last=lastOf(rows);
   var h='<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="hero" style="margin:0;color:var(--'+(st==="over"?"bad":st==="near"?"warn":"good")+')">'+num(v)+'<small style="font-size:16px;color:var(--muted)"> '+esc(d.unit)+'</small></div><div class="msg" style="margin:2px 0 0">'+
@@ -143,8 +156,10 @@ function drawDetail(){
     '<div class="row"><button class="btn ghost small" data-dminus aria-label="'+esc(tl("撤销上一次"))+'"'+(rows.length?'':' disabled')+'>−</button><button class="btn small" data-dplus>+ '+esc(qty(d,d.step))+'</button></div></div>';
   if(pct>0)h+='<div class="bar" style="margin-top:10px"><i class="'+(st==="over"?"over":st==="near"?"near":"")+'" style="'+(st==="done"?"background:var(--good);":"")+'width:'+pct+'%"></i></div>';
   /* today's timeline */
-  h+='<h3 style="margin:16px 0 2px;font-size:13px;color:var(--muted);font-weight:600">'+tl("今天的记录")+'</h3>';
-  h+=rows.length?rows.map(function(r){return '<div class="rrow t3"><b>'+esc(r.time||"—")+'</b><div class="amt">'+qty(d,r.val)+'</div><div class="acts"><button class="x" data-ddel="'+r.id+'" aria-label="'+esc(tl("删除这笔"))+'">×</button></div></div>'}).join(""):'<div class="empty" style="padding:8px 0">'+tl("今天还没有")+'</div>';
+  var nf=newestFirst();
+  h+='<div class="row" style="justify-content:space-between;align-items:center;margin:16px 0 2px"><h3 style="margin:0;font-size:13px;color:var(--muted);font-weight:600">'+tl("今天的记录")+'</h3>'+
+    (rows.length>1?'<div class="seg" id="ctrSort" role="group" aria-label="'+esc(tl("排序"))+'"><button data-dsort="new" aria-pressed="'+nf+'">'+tl("最新在前")+'</button><button data-dsort="old" aria-pressed="'+!nf+'">'+tl("最早在前")+'</button></div>':"")+'</div>';
+  h+=rows.length?'<div id="ctrDay">'+dayRows(d,rows)+'</div>':'<div class="empty" style="padding:8px 0">'+tl("今天还没有")+'</div>';
   /* last 7 days */
   var days=[],mx=1;
   for(var i=6;i>=0;i--){var dt=addDays(t,-i),s=sum(ix[dt]);days.push([dt,s]);if(s>mx)mx=s}
@@ -175,6 +190,7 @@ function detailClick(e){
   var b=e.target.closest&&e.target.closest("button");if(!b||!detailId)return;
   if(b.hasAttribute("data-dplus"))log(detailId);
   else if(b.hasAttribute("data-dminus"))undo(detailId);
+  else if(b.hasAttribute("data-dsort"))setSort(b.getAttribute("data-dsort"));
   else if(b.getAttribute("data-ddel")){PL.rec.del(+b.getAttribute("data-ddel"))}
   else if(b.hasAttribute("data-dback")){
     var date=$("cdDate").value,time=$("cdTime").value,amt=parseFloat($("cdAmt").value),d=def(detailId);
@@ -299,7 +315,7 @@ PL.module({
     $("cfk").addEventListener("change",function(){if(this.value!=="none"&&!$("cfl").value){var d=editId?def(editId):null;if(d&&d.limit>0)$("cfl").value=d.limit}});
   },
   en:{
-    exact:{"计数器":"Counters","今天":"Today","抽烟":"Smoking","咖啡":"Coffee","喝水":"Water","根":"cigarettes","杯":"cups","今天还没有":"None yet today","今天的记录":"Today's log","最近 7 天":"Last 7 days","本月合计":"This month","每天平均":"Daily avg","最多的一天":"Best day","补记一笔":"Add a missed one","日期":"Date","时间":"Time","补记":"Add","撤销上一次":"Undo the last one","删除这笔":"Delete this entry","修改":"Edit","删除":"Delete","恢复默认":"Reset to default","显示在首页":"Show on home","从首页隐藏":"Hide from home","再按确认":"Tap again to confirm","不设上限":"No limit","首页已隐藏":"hidden on home","保存修改":"Save changes","添加计数器":"Add counter","修改计数器":"Edit counter","新增计数器":"New counter","请填名称":"Please enter a name","每次的数量要大于 0":"The amount per tap must be above 0","请填每天的上限 / 目标数量":"Please enter the daily limit / target","计数器已修改":"Counter updated","计数器已添加":"Counter added","计数器已删除":"Counter deleted","已恢复默认":"Reset to default","名称":"Name","图标（一个表情）":"Icon (one emoji)","单位":"Unit","例如：次、杯、ml":"e.g. times, cups, ml","例如：吃药、运动、伏地挺身":"e.g. medicine, workout, push-ups","每点一下 +":"Each tap adds","每天的数量":"Daily amount","不设限制":"No limit","设上限（不要超过）":"Set a limit (stay under)","设目标（要达到）":"Set a target (reach it)","上限 / 目标数量":"Limit / target amount","每个的价钱 (RM，可不填)":"Price each (RM, optional)","对照哪个花费分类（可不填）":"Compare with which spending category (optional)","不对照":"Don't compare","首页会显示每个计数器今天的数量，点「+」记一次，点数字看详情、撤销和补记。数据存在 Records 分页，所有设备同步。":"The home page shows today's count for each counter. Tap “+” to log one, tap the number for details, undo and missed entries. Data lives in the Records sheet and syncs across all your devices.","没有":"None","每个计数器今天的数量，右边是最近 7 天。点一行看详情、补记和修改；新增或改设置在「更多 → 计数器」。":"Today's amount for each counter, with the last 7 days on the right. Tap a row for details, missed entries and edits; add or change counters under More → Counters.","数量":"Amount","请填日期和时间":"Please enter a date and time","数量要大于 0":"The amount must be above 0","日期或时间不对":"The date or time isn't valid","点了之后的提示":"Feedback after a tap","自动（设了目标就鼓励）":"Automatic (encouragement when a target is set)","鼓励（想多做的好习惯）":"Encouragement (a habit to do more)","警告（想少做的习惯）":"Warning (a habit to cut down)","普通":"Plain","快到目标了！":"Almost at your target!","过半了，继续！":"Halfway there, keep going!"},
+    exact:{"计数器":"Counters","今天":"Today","抽烟":"Smoking","咖啡":"Coffee","喝水":"Water","根":"cigarettes","杯":"cups","今天还没有":"None yet today","今天的记录":"Today's log","最近 7 天":"Last 7 days","排序":"Sort","最新在前":"Newest first","最早在前":"Oldest first","本月合计":"This month","每天平均":"Daily avg","最多的一天":"Best day","补记一笔":"Add a missed one","日期":"Date","时间":"Time","补记":"Add","撤销上一次":"Undo the last one","删除这笔":"Delete this entry","修改":"Edit","删除":"Delete","恢复默认":"Reset to default","显示在首页":"Show on home","从首页隐藏":"Hide from home","再按确认":"Tap again to confirm","不设上限":"No limit","首页已隐藏":"hidden on home","保存修改":"Save changes","添加计数器":"Add counter","修改计数器":"Edit counter","新增计数器":"New counter","请填名称":"Please enter a name","每次的数量要大于 0":"The amount per tap must be above 0","请填每天的上限 / 目标数量":"Please enter the daily limit / target","计数器已修改":"Counter updated","计数器已添加":"Counter added","计数器已删除":"Counter deleted","已恢复默认":"Reset to default","名称":"Name","图标（一个表情）":"Icon (one emoji)","单位":"Unit","例如：次、杯、ml":"e.g. times, cups, ml","例如：吃药、运动、伏地挺身":"e.g. medicine, workout, push-ups","每点一下 +":"Each tap adds","每天的数量":"Daily amount","不设限制":"No limit","设上限（不要超过）":"Set a limit (stay under)","设目标（要达到）":"Set a target (reach it)","上限 / 目标数量":"Limit / target amount","每个的价钱 (RM，可不填)":"Price each (RM, optional)","对照哪个花费分类（可不填）":"Compare with which spending category (optional)","不对照":"Don't compare","首页会显示每个计数器今天的数量，点「+」记一次，点数字看详情、撤销和补记。数据存在 Records 分页，所有设备同步。":"The home page shows today's count for each counter. Tap “+” to log one, tap the number for details, undo and missed entries. Data lives in the Records sheet and syncs across all your devices.","没有":"None","每个计数器今天的数量，右边是最近 7 天。点一行看详情、补记和修改；新增或改设置在「更多 → 计数器」。":"Today's amount for each counter, with the last 7 days on the right. Tap a row for details, missed entries and edits; add or change counters under More → Counters.","数量":"Amount","请填日期和时间":"Please enter a date and time","数量要大于 0":"The amount must be above 0","日期或时间不对":"The date or time isn't valid","点了之后的提示":"Feedback after a tap","自动（设了目标就鼓励）":"Automatic (encouragement when a target is set)","鼓励（想多做的好习惯）":"Encouragement (a habit to do more)","警告（想少做的习惯）":"Warning (a habit to cut down)","普通":"Plain","快到目标了！":"Almost at your target!","过半了，继续！":"Halfway there, keep going!"},
     tpl:{"{0} {1}":"{0} {1}","{0} 分钟前":"{0} min ago","{0} 小时 {1} 分前":"{0} h {1} min ago","⚠️ 超过今日上限 {0}":"⚠️ Over today's limit of {0}","快到今日上限 {0}":"Close to today's limit of {0}","🎉 今天的目标达成：{0}":"🎉 Today's target reached: {0}","{0} +{1}":"{0} +{1}","今天共 {0}":"{0} today","已撤销 {0}":"Undid {0}","约 {0}":"≈ {0}","上一次 {0}":"Last {0}","记一次 {0}":"Log one {0}","上限 {0}":"Limit {0}","目标 {0}":"Target {0}","本月约花 {0}（每 {1} {2}）":"About {0} spent this month ({2} per {1})","对照「{0}」分类本月已记 {1}":"Compare: “{0}” category this month {1}","每天上限 {0}":"Daily limit {0}","每天目标 {0}":"Daily target {0}","每 {0} {1}":"{1} per {0}","本月合计 {0}":"This month {0}","{0} 个":"{0}","数量 ({0})":"Amount ({0})","已补记 {0}":"Added a missed {0}","还差 {0}":"{0} to go","已超过最近 7 天的平均（每天 {0}）":"Above your 7-day average ({0} a day)"}
   }
 });

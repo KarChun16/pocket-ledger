@@ -101,6 +101,9 @@ select:disabled,input:disabled{opacity:.5}
 .bud{margin:12px 0}.bud .t{display:flex;justify-content:space-between;gap:8px;font-size:15px}.bud .s{display:flex;justify-content:space-between;font-size:12px;margin-top:4px}
 .hint.bad{background:rgba(255,59,48,.14)}.hint.bad b{color:var(--bad)}
 .chk{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);margin:0}
+#rcItems{margin:0 0 14px}.rcit{min-height:44px;border-top:.5px solid var(--line)}.rcit input{flex:none}.rcit span{flex:1;min-width:0;overflow-wrap:anywhere}.rcit b{font-weight:500;font-variant-numeric:tabular-nums}.rcit b.no{font-size:13px}.ask .rcit b{color:var(--warn)}
+.rcfoot{justify-content:space-between;align-items:center;flex-wrap:nowrap}.rcfoot .msg{margin:0;flex:1;min-width:0}.rcfoot .lkbtn{flex:none;margin:0}.rcwarn{color:var(--warn)}
+#ctrSort{flex:none}#ctrSort button{font-size:13px;padding:6px 10px;white-space:nowrap}
 input[type=checkbox]{width:22px;min-width:22px;min-height:22px;height:22px;padding:0;accent-color:var(--accent)}
 details.debt{border-top:.5px solid var(--line);padding:12px 0}
 details.debt:first-of-type{border-top:0}
@@ -1164,7 +1167,8 @@ select:active{opacity:.7}
       <div class="msg" id="rcMsg" role="status" style="margin:0 0 10px" hidden></div>
       <div id="rcBox" style="margin-bottom:12px" hidden><textarea id="rcText" rows="3" aria-label="收据内容"></textarea></div>
       <div id="rcNote" class="hint" style="margin:0 0 12px" hidden></div>
-            <div class="grid">
+      <details id="rcItems" class="more" hidden><summary id="rcSum"></summary><div id="rcList"></div><div class="row rcfoot"><div class="msg" id="rcHow" role="status"></div><button class="lkbtn" id="rcAll" type="button"></button></div></details>
+      <div class="grid">
         <div><label for="fd">日期</label><input id="fd" type="date"></div>
         <div><label for="fa">金额 (RM)</label><input id="fa" type="text" inputmode="numeric" data-cents autocomplete="off" placeholder="0.00"></div>
         <div class="full" id="amtHistRow" hidden><small class="msg" style="display:block;margin:0 0 6px">最近用过的金额</small><div class="chips" id="amtHist"></div></div>
