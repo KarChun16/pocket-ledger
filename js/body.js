@@ -1,12 +1,17 @@
 /* body.js
    Body measurements: weight (kg) every day or whenever you step on the scale, and the waist (cm) now and then.
    Data lives in Records:
-     mod "body"  one row per date {id: BASE + yyyymmdd, date, val: weight kg (0 if only the waist was measured), extra: JSON {waist: cm, note}}
+     mod "body"  one row per date {id: BASE + yyyymmdd, date, val: weight kg (0 if no weight that day), extra: JSON {waist: cm, fat: %, muscle: %, visc: level}}
                  (the id is made from the date, so logging twice on one day changes that day's row - on every device alike)
+                 fat / muscle / visc are the numbers a body-composition scale shows: body fat %, skeletal muscle %, visceral fat level. All optional.
+     mod "bodycfg"  {id: CFG_ID, extra: JSON {height: cm}}   the height, entered once; BMI = latest weight / height squared
    The line on the chart is the average of the last 28 days, which hides the day-to-day ups and downs (water, salt, a big dinner). */
 (function(){
-var BASE=395000000000000,HKEY="pocketledger.bodyhide";
-var range=90,form={date:""};
+var BASE=395000000000000,CFG_ID=398000000000000,HKEY="pocketledger.bodyhide";
+var range=90,form={date:""},pick="fat";
+var COMP=[{k:"fat",el:"bdF",name:"体脂",short:"体脂",unit:"%",min:3,max:70,label:"体脂折线图"},
+          {k:"muscle",el:"bdMu",name:"骨骼肌",short:"肌肉",unit:"%",min:10,max:70,label:"骨骼肌折线图"},
+          {k:"visc",el:"bdV",name:"内脏脂肪",short:"内脏",unit:"",min:1,max:30,label:"内脏脂肪折线图"}];
 
 function num(n,d){return Number(n).toLocaleString("en-MY",{minimumFractionDigits:d||0,maximumFractionDigits:d===undefined?1:d})}
 function pad(n){return String(n).padStart(2,"0")}
@@ -17,6 +22,9 @@ function idOf(date){return BASE+Number(date.replace(/-/g,""))}
 function rows(){return PL.rec.list("body")}
 function weights(){return rows().filter(function(r){return r.val>0})}
 function waists(){return rows().filter(function(r){return Number(X(r).waist)>0})}
+function series(k){return rows().filter(function(r){return Number(X(r)[k])>0}).map(function(r){return {date:r.date,v:Number(X(r)[k])}})}
+function height(){var r=PL.rec.get(CFG_ID),x=r?X(r):{};return Number(x.height)>0?Number(x.height):0}
+function bmi(w){var h=height();return h&&w>0?w/Math.pow(h/100,2):0}
 function hidden(){try{return localStorage.getItem(HKEY)==="1"}catch(e){return false}}
 function setHidden(v){try{if(v)localStorage.setItem(HKEY,"1");else localStorage.removeItem(HKEY)}catch(e){}}
 function kg(v){return hidden()?"•••":num(v,1)}
@@ -96,9 +104,27 @@ function drawPage(){
     h+='<div class="stat" style="margin-top:10px"><div><small>'+esc(tl("最低"))+'</small><strong>'+kg(st.min)+'</strong></div><div><small>'+esc(tl("近 7 天变化"))+'</small><strong>'+(wk===null||hidden()?"—":sign(wk))+'</strong></div><div><small>'+esc(tl("总变化"))+'</small><strong>'+(st.n<2||hidden()?"—":sign(tot))+'</strong></div></div>';
   }
   h+='</div>';
+  /* body composition: the scale's numbers, and the BMI worked out from the height */
+  var sets=COMP.map(function(c){return series(c.k)}),anyc=sets.some(function(l){return l.length}),ht=height();
+  if(!sets[COMP.map(function(c){return c.k}).indexOf(pick)].length)COMP.some(function(c,i){if(sets[i].length){pick=c.k;return true}});
+  h+='<div class="card" id="bdComp"><h2>'+esc(tl("身体组成"))+'</h2>';
+  if(!anyc)h+='<p class="msg">'+esc(tl("有体脂秤的话，记体重时可以顺便填体脂、骨骼肌和内脏脂肪，一个星期量一次就够了。"))+'</p>';
+  h+='<div class="bdtiles">';
+  COMP.forEach(function(c,i){
+    var l=sets[i],a=l.length?l[l.length-1]:null,b=l.length>1?l[l.length-2]:null;
+    h+='<button class="bdtile" data-bdc="'+c.k+'" aria-pressed="'+(anyc&&pick===c.k)+'"'+(a?'':' disabled')+'><small>'+esc(tl(c.name))+'</small><b>'+(a?(hidden()?"•••":num(a.v,1)):"—")+(a&&c.unit?'<i>'+c.unit+'</i>':'')+'</b><span>'+(a?esc((b&&!hidden()?sign(a.v-b.v)+" · ":"")+a.date.slice(5)):esc(tl("还没记")))+'</span></button>';
+  });
+  var bm=st.n?bmi(st.last.val):0;
+  h+='<button class="bdtile" data-bdh><small>BMI</small><b>'+(bm?(hidden()?"•••":num(bm,1)):"—")+'</b><span>'+esc(ht?tl("身高 {0} cm ›",hidden()?"•••":num(ht)):tl("填身高 ›"))+'</span></button></div>';
+  if(anyc&&!hidden()){
+    var pc=COMP.filter(function(c){return c.k===pick})[0];
+    h+=chart(series(pick),null,{unit:pc.unit,label:pc.label,few:"记录两次以上才会画出折线图。"});
+  }
+  if(anyc)h+='<p class="msg">'+esc(tl("体脂秤的数字是估算，看走势就好。每次在同一个时间量，才好比较。"))+'</p>';
+  h+='</div>';
   /* waist */
   var wl=waists();
-  h+='<div class="card"><h2>'+esc(tl("腰围"))+'</h2>';
+  h+='<div class="card" id="bdWaist"><h2>'+esc(tl("腰围"))+'</h2>';
   if(!wl.length)h+='<p class="msg">'+esc(tl("记体重时可以顺便填腰围（cm），一个月量一次就够了。"))+'</p>';
   else{
     var lw=wl[wl.length-1],pw=wl.length>1?wl[wl.length-2]:null;
@@ -112,6 +138,7 @@ function drawPage(){
   if(!all.length)h+='<p class="msg">'+esc(tl("还没有记录。"))+'</p>';
   all.slice(0,60).forEach(function(r){
     var x=X(r),sub=[];if(r.val>0)sub.push(kg(r.val)+" kg");if(Number(x.waist)>0)sub.push(tl("腰围")+" "+(hidden()?"•••":num(x.waist,1))+" cm");
+    COMP.forEach(function(c){if(Number(x[c.k])>0)sub.push(tl(c.short)+" "+(hidden()?"•••":num(x[c.k],1))+c.unit)});
     h+='<button class="rowbtn" data-bdedit="'+r.id+'"><span class="rbt">'+esc(r.date.slice(5))+'</span><span class="rbsub">'+esc(sub.join(" · "))+'</span><span class="rbc" aria-hidden="true">›</span></button>';
   });
   h+='</div>';
@@ -121,6 +148,8 @@ function drawPage(){
 /* ---- the form ---- */
 var FORM_HTML='<div class="card" id="bdForm"><label for="bdW">体重（kg）</label><div class="wkdur"><button class="x" data-bdm aria-label="−0.1">−</button><input type="number" inputmode="decimal" step="0.1" min="20" max="300" id="bdW"><button class="x" data-bdp aria-label="+0.1">+</button></div>'+
   '<div class="grid" style="margin-top:12px"><div><label for="bdWa">腰围 cm（可不填）</label><input type="number" inputmode="decimal" step="0.1" min="30" max="200" id="bdWa"></div><div><label for="bdD">日期</label><input type="date" id="bdD"></div></div>'+
+  '<p class="bdsec">体脂秤的数字（可不填）</p>'+
+  '<div class="bdg3"><div><label for="bdF">体脂 %</label><input type="number" inputmode="decimal" step="0.1" min="3" max="70" id="bdF"></div><div><label for="bdMu">骨骼肌 %</label><input type="number" inputmode="decimal" step="0.1" min="10" max="70" id="bdMu"></div><div><label for="bdV">内脏脂肪</label><input type="number" inputmode="decimal" step="0.5" min="1" max="30" id="bdV"></div></div>'+
   '<p class="msg" style="margin-top:8px">同一天再记一次，会改掉那一天的记录。</p>'+
   '<div class="row" style="margin-top:14px"><button class="btn grow" id="bdSave">保存</button></div><button class="btn ghost" id="bdDel" hidden style="margin-top:10px;width:100%;color:var(--bad)">删除这天</button><div class="msg" id="bdMsg"></div></div>';
 var editing=null;
@@ -132,6 +161,7 @@ function openForm(id){
   var cur=PL.rec.get(idOf(form.date));
   $("bdW").value=r?(r.val>0?r.val:""):(cur&&cur.val>0?cur.val:(last?last.val:""));
   $("bdWa").value=r?(x.waist||""):"";
+  COMP.forEach(function(c){$(c.el).value=r?(x[c.k]||""):""});
   $("bdD").value=form.date;$("bdDel").hidden=!r;$("bdMsg").textContent="";
   if(LANG==="en")trNode(f);
   openPop("bdForm");
@@ -149,18 +179,47 @@ function formClick(e){
 }
 function save(){
   var wv=Number($("bdW").value),wa=Number($("bdWa").value),date=$("bdD").value||today(),msg=$("bdMsg");
-  if(!(wv>=20&&wv<=300)&&!(wa>=30&&wa<=200)){msg.textContent=tl("请填体重（20–300 kg），或者只填腰围");return}
+  var cv={},anyc=false,bad="";
+  COMP.forEach(function(c){
+    var raw=$(c.el).value,v=Number(raw),ok=v>=c.min&&v<=c.max;
+    cv[c.k]=ok?Math.round(v*10)/10:0;if(ok)anyc=true;
+    if(raw!==""&&!ok&&!bad)bad=tl("{0}要在 {1}–{2} 之间",c.name,c.min,c.max);
+  });
+  if(!(wv>=20&&wv<=300)&&!(wa>=30&&wa<=200)&&!anyc&&!bad){msg.textContent=tl("请填体重（20–300 kg），或者只填其他一项");return}
   if(wv&&!(wv>=20&&wv<=300)){msg.textContent=tl("体重要在 20–300 kg 之间");return}
   if(wa&&!(wa>=30&&wa<=200)){msg.textContent=tl("腰围要在 30–200 cm 之间");return}
+  if(bad){msg.textContent=bad;return}
   var old=PL.rec.get(idOf(date)),ox=old?X(old):{},x={};
-  var waist=wa>0?Math.round(wa*10)/10:Number(ox.waist)||0;if(waist>0)x.waist=waist;
-  var val=wv>0?Math.round(wv*10)/10:(old?old.val:0);
+  var same=!!(editing&&old&&old.id===editing);                           /* this very row is open, filled in: an emptied field is taken out. Otherwise an empty field keeps what the day already has */
+  var waist=wa>0?Math.round(wa*10)/10:(same?0:Number(ox.waist)||0);if(waist>0)x.waist=waist;
+  COMP.forEach(function(c){var v=cv[c.k]||(same?0:Number(ox[c.k])||0);if(v>0)x[c.k]=v});
+  var val=wv>0?Math.round(wv*10)/10:(old&&!same?old.val:0);
   var r=PL.rec.add({id:idOf(date),mod:"body",date:date,time:"",val:val,extra:x});
   if(!r){msg.textContent=tl("保存失败，请检查日期");return}
   if(editing&&editing!==r.id)PL.rec.del(editing);                       /* the date was changed: the old day's row goes */
   closeSheet("P_bdForm");
   var st=stats(),d=st.prev&&val>0?st.last.val-st.prev.val:null;
-  toast(tl("体重 {0} kg",hidden()?"•••":num(val,1)),d===null||hidden()?"":tl("比上次 {0} kg",sign(d)));
+  if(val>0)toast(tl("体重 {0} kg",hidden()?"•••":num(val,1)),d===null||hidden()?"":tl("比上次 {0} kg",sign(d)));
+  else toast(tl("已保存"),date.slice(5));
+}
+
+/* ---- the height (entered once) ---- */
+var HT_HTML='<div class="card" id="bdHt"><label for="bdH">身高（cm）</label><input type="number" inputmode="decimal" step="0.1" min="100" max="230" id="bdH">'+
+  '<p class="msg" style="margin-top:8px">填一次就好。BMI = 体重 ÷ 身高²，用最新的体重自动算。</p>'+
+  '<div class="row" style="margin-top:14px"><button class="btn grow" id="bdHSave">保存</button></div><div class="msg" id="bdHMsg"></div></div>';
+function openHeight(){
+  PL.popup("bdHt","身高",HT_HTML);PL.popTitle("bdHt",tl("身高"),"⚖️");
+  var f=$("bdHt");if(!f.getAttribute("data-wired")){f.setAttribute("data-wired","1");f.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b&&b.id==="bdHSave")saveHeight()})}
+  $("bdH").value=height()||"";$("bdHMsg").textContent="";
+  if(LANG==="en")trNode(f);
+  openPop("bdHt");
+}
+function saveHeight(){
+  var v=Number($("bdH").value);
+  if(!(v>=100&&v<=230)){$("bdHMsg").textContent=tl("身高要在 100–230 cm 之间");return}
+  v=Math.round(v*10)/10;
+  PL.rec.add({id:CFG_ID,mod:"bodycfg",date:"2000-01-01",extra:{height:v}});
+  closeSheet("P_bdHt");toast(tl("已保存"),tl("身高 {0} cm",num(v)));
 }
 
 function click(e){
@@ -169,6 +228,8 @@ function click(e){
   else if(b.hasAttribute("data-bdedit"))openForm(+b.getAttribute("data-bdedit"));
   else if(b.hasAttribute("data-bdeye")){setHidden(!hidden());$("bdHome")._h="";$("bdPage")._h="";PL.emit("data")}
   else if(b.hasAttribute("data-bdr")){range=Number(b.getAttribute("data-bdr"));$("bdPage")._h="";drawPage()}
+  else if(b.hasAttribute("data-bdc")){pick=b.getAttribute("data-bdc");$("bdPage")._h="";drawPage()}
+  else if(b.hasAttribute("data-bdh"))openHeight();
   else if(b.id==="bdAll")tab("body");
 }
 
@@ -190,9 +251,14 @@ PL.module({
       "灰点是每天的体重，蓝线是 4 周平均（看趋势用这条，不要被一天的上下吓到）。":"Grey dots are each day's weight; the blue line is the 4-week average. Follow that line, not a single day.",
       "最低":"Lowest","近 7 天变化":"Last 7 days","总变化":"Total change","腰围":"Waist","记体重时可以顺便填腰围（cm），一个月量一次就够了。":"You can add your waist (cm) when logging weight - once a month is enough.","历史":"History","还没有记录。":"Nothing yet.",
       "体重（kg）":"Weight (kg)","腰围 cm（可不填）":"Waist cm (optional)","日期":"Date","同一天再记一次，会改掉那一天的记录。":"Logging again on the same day changes that day's entry.","保存":"Save","删除这天":"Delete this day","再点一次确认删除":"Tap again to delete","已删除":"Deleted",
-      "请填体重（20–300 kg），或者只填腰围":"Enter a weight (20–300 kg), or just a waist","体重要在 20–300 kg 之间":"Weight must be 20–300 kg","腰围要在 30–200 cm 之间":"Waist must be 30–200 cm","保存失败，请检查日期":"Could not save - check the date","全部 ›":"All ›"},
-    tpl:{"上次记录是 {0} 天前":"Last entry was {0} days ago","体重 {0} kg":"Weight {0} kg","比上次 {0} kg":"{0} kg since last"}
+      "请填体重（20–300 kg），或者只填其他一项":"Enter a weight (20–300 kg), or just one of the others",
+      "身体组成":"Body composition","体脂":"Body fat","骨骼肌":"Skeletal muscle","内脏脂肪":"Visceral fat","肌肉":"Muscle","内脏":"Visceral","还没记":"Not logged","填身高 ›":"Add height ›","身高":"Height","身高（cm）":"Height (cm)",
+      "体脂折线图":"Body fat chart","骨骼肌折线图":"Skeletal muscle chart","内脏脂肪折线图":"Visceral fat chart","体脂 %":"Body fat %","骨骼肌 %":"Muscle %","体脂秤的数字（可不填）":"From a body-composition scale (optional)",
+      "有体脂秤的话，记体重时可以顺便填体脂、骨骼肌和内脏脂肪，一个星期量一次就够了。":"If your scale shows them, add body fat, skeletal muscle and visceral fat when logging weight - once a week is enough.",
+      "体脂秤的数字是估算，看走势就好。每次在同一个时间量，才好比较。":"A scale's numbers are estimates - follow the trend. Measure at the same time of day so they compare.",
+      "填一次就好。BMI = 体重 ÷ 身高²，用最新的体重自动算。":"Enter it once. BMI = weight ÷ height², worked out from your latest weight.","身高要在 100–230 cm 之间":"Height must be 100–230 cm","已保存":"Saved","体重要在 20–300 kg 之间":"Weight must be 20–300 kg","腰围要在 30–200 cm 之间":"Waist must be 30–200 cm","保存失败，请检查日期":"Could not save - check the date","全部 ›":"All ›"},
+    tpl:{"上次记录是 {0} 天前":"Last entry was {0} days ago","体重 {0} kg":"Weight {0} kg","比上次 {0} kg":"{0} kg since last","身高 {0} cm ›":"Height {0} cm ›","身高 {0} cm":"Height {0} cm","{0}要在 {1}–{2} 之间":"{0} must be {1}–{2}"}
   }
 });
-PL.body={stats:stats,idOf:idOf};
+PL.body={stats:stats,idOf:idOf,height:height,bmi:bmi};
 })();
