@@ -1159,8 +1159,11 @@ select:active{opacity:.7}
 <div class="sheet" id="sheetEntry" role="dialog" aria-modal="true" aria-labelledby="shEntryTitle">
   <div class="shbg" data-close="Entry"></div>
   <div class="shpanel">
-    <div class="shbar"><h2 id="shEntryTitle">记一笔</h2><button class="lkbtn" data-close="Entry" style="margin:0">取消</button></div>
+    <div class="shbar"><h2 id="shEntryTitle">记一笔</h2><span class="qbtns"><button class="lkbtn" id="rcPaste">粘贴收据</button><button class="lkbtn" data-close="Entry">取消</button></span></div>
     <div class="shbody">
+      <div class="msg" id="rcMsg" role="status" style="margin:0 0 10px" hidden></div>
+      <div id="rcBox" style="margin-bottom:12px" hidden><textarea id="rcText" rows="3" aria-label="收据内容"></textarea></div>
+      <div id="rcNote" class="hint" style="margin:0 0 12px" hidden></div>
             <div class="grid">
         <div><label for="fd">日期</label><input id="fd" type="date"></div>
         <div><label for="fa">金额 (RM)</label><input id="fa" type="text" inputmode="numeric" data-cents autocomplete="off" placeholder="0.00"></div>
@@ -1215,6 +1218,7 @@ select:active{opacity:.7}
 <script src="js/sleep.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/quick.js"></script>
+<script src="js/receipt.js"></script>
 <script src="js/today.js"></script>
 <script src="js/keypad.js"></script>
 <script src="js/init.js"></script>

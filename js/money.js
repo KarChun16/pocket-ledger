@@ -182,7 +182,7 @@ var editId=null,convId=null;     /* convId: a skipped purchase that turned into 
 function startConvert(r){
   editId=null;convId=String(r.id);$("shEntryTitle").textContent="还是买了";
   $("fd").value=today();$("fa").value=r.amt;$("fi").value=r.item;
-  $("add").textContent="记成支出";$("cancelEdit").hidden=false;$("skip").hidden=true;$("keepRow").hidden=true;$("addMsg").textContent="你之前忍住了这笔，记下来就会把「省下」撤掉，改成真正的支出";
+  $("add").textContent="记成支出";$("rcPaste").hidden=true;$("cancelEdit").hidden=false;$("skip").hidden=true;$("keepRow").hidden=true;$("addMsg").textContent="你之前忍住了这笔，记下来就会把「省下」撤掉，改成真正的支出";
   hint();openSheet("Entry");
 }
 function startEdit(r){
@@ -190,11 +190,11 @@ function startEdit(r){
   $("fd").value=r.date;$("fa").value=r.amt;$("fi").value=r.item;
   if(![].some.call($("fc").options,function(o){return o.value===r.cat}))$("fc").appendChild(new Option(r.cat,r.cat));
   $("fc").value=r.cat;
-  $("add").textContent="保存修改";$("cancelEdit").hidden=false;$("skip").hidden=true;$("keepRow").hidden=true;$("addMsg").textContent="正在修改这一笔";
+  $("add").textContent="保存修改";$("rcPaste").hidden=true;$("cancelEdit").hidden=false;$("skip").hidden=true;$("keepRow").hidden=true;$("addMsg").textContent="正在修改这一笔";
   hint();openSheet("Entry");
 }
 function endEdit(){
-  editId=null;convId=null;$("shEntryTitle").textContent="记一笔";$("add").textContent="记下来";$("cancelEdit").hidden=true;$("skip").hidden=false;$("keepRow").hidden=false;
+  editId=null;convId=null;$("shEntryTitle").textContent="记一笔";$("add").textContent="记下来";$("rcPaste").hidden=false;$("cancelEdit").hidden=true;$("skip").hidden=false;$("keepRow").hidden=false;
   $("fa").value="";$("fi").value="";$("fd").value=today();$("liveHint").hidden=true;$("addMsg").textContent="";
 }
 try{$("keepOpen").checked=localStorage.getItem("pocketledger.keep")==="1"}catch(e){}
@@ -205,11 +205,12 @@ $("openHist").addEventListener("click",function(){openSheet("Hist",this);renderL
 $("add").addEventListener("click",function(){
   var a=parseFloat($("fa").value),it=$("fi").value.trim(),d=$("fd").value||today();
   if(!(a>0)||!it){$("addMsg").textContent="请填金额和项目";return}
-  var editing=editId!==null,conv=convId;
-  var rec={id:editing?+editId:Date.now(),date:d,item:it,cat:$("fc").value,amt:Math.round(a*100)/100};
+  var editing=editId!==null,conv=convId,rcp=!editing&&conv===null?PL.receipt.id():0,dup=rcp?PL.receipt.recorded():"";      /* a pasted receipt brings its own id, so it cannot be recorded twice */
+  if(dup){$("addMsg").textContent=dup;return}
+  var rec={id:editing?+editId:rcp||Date.now(),date:d,item:it,cat:$("fc").value,amt:Math.round(a*100)/100};
   if(editing)S.expenses=S.expenses.filter(function(x){return String(x.id)!==editId});
   if(conv!==null){S.expenses=S.expenses.filter(function(x){return String(x.id)!==conv});queue({op:"del",id:+conv})}      /* the purchase happened after all: the skip no longer counts */
-  S.expenses.push(rec);queue({op:"add",row:rec});syncUI();
+  S.expenses.push(rec);queue({op:"add",row:rec});syncUI();PL.receipt.done();
   if(editing||conv!==null)endEdit();
   $("fa").value="";$("fi").value="";$("liveHint").hidden=true;$("addMsg").textContent="";
   $("lm").value=d.slice(0,7);listView();
