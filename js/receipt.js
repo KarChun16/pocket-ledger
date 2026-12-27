@@ -37,9 +37,9 @@ function lines(v){
 function part(){
   var on=0,sum=0,mine=0,gap=false;
   now.items.forEach(function(x){if(x.p===null)gap=true;else sum+=x.p;if(x.on){on++;mine+=x.p||0}});
-  var T=now.total,k=T&&sum?T/sum:0,o={on:on,ok:!gap&&(now.seen||(T>0&&Math.abs(T-sum)<0.005)),sum:Math.round(sum*100)/100};
+  var T=now.total,k=T&&sum?T/sum:0,o={on:on,far:T>0&&sum>0&&(k<0.5||k>1.21),ok:!gap&&(now.seen||(T>0&&Math.abs(T-sum)<0.005)),sum:Math.round(sum*100)/100};
   if(on===now.items.length&&T){o.amt=T;o.how="all"}
-  else if(!T||!o.ok||k<0.5||k>1.21){o.amt=mine;o.how="sum"}
+  else if(!T||!o.ok||o.far){o.amt=mine;o.how="sum"}
   else{o.amt=mine*k;o.how=Math.abs(T-sum)<0.005?"exact":"share"}
   o.amt=Math.round(o.amt*100)/100;return o;
 }
@@ -62,10 +62,7 @@ function itemSum(){
   $("rcAll").textContent=all?tl("全不选"):tl("全选");
   if(!o.ok)t.push(tl("价钱可能对错了行，请对着收据核对，金额可以自己改。"));
   if(o.on&&o.how==="share")t.push(tl("税、服务费和折扣已按比例算进去。"));
-  else if(o.on&&o.how==="sum"){
-    if(o.ok&&now.total){w=true;t.push(tl("明细加起来是 {0}，跟总额 {1} 差很多，可能有漏读。",money(o.sum),money(now.total)))}
-    t.push(tl("这里只加了选中的，不含税和服务费。"));
-  }
+  else if(o.on&&o.how==="sum")t.push(tl("这里只加了选中的，不含税和服务费。"));
   $("rcHow").textContent=t.join(" ");$("rcHow").className="msg"+(w?" rcwarn":"");
 }
 /* a tick changes the amount in the form (never for another currency: that one has to be converted first) */
@@ -111,6 +108,9 @@ function note(){
   if(now.noAmt&&!(a>0))miss.push(tl("金额"));if(now.noItem)miss.push(tl("项目"));if(now.noDate)miss.push(tl("日期"));if(now.noCat)miss.push(tl("分类"));
   out.push(now.pay?tl("收据已填好（{0}），核对后点「记下来」。",now.pay):tl("收据已填好，核对后点「记下来」。"));
   if(now.cur){out.push(tl("收据是 {0}，请自己换成 RM 再填金额。",now.cur));warn=true}
+  /* the lines add up to a printed number but the total is far from them: the total itself is often the misread one (cash, change, the first price) */
+  var pt=now.items.length>1?part():null;
+  if(pt&&pt.ok&&pt.far){out.push(tl("明细加起来是 {0}，跟总额 {1} 差很多，总额可能读错了，请对着收据核对。",money(pt.sum),money(now.total)));warn=true}
   if(miss.length){out.push(tl("收据上没读到：{0}。请自己选或填。",miss.join(tl("、"))));warn=true}
   if(d&&d>today()){out.push(tl("日期在今天之后，请核对。"));warn=true}
   var same=a>0?spent().filter(function(x){return x.date===d&&Math.abs(x.amt-a)<0.005}):[];
@@ -164,7 +164,12 @@ PL.module({
       var v=!now.items.every(function(x){return x.on});now.items.forEach(function(x){x.on=v});
       Array.prototype.forEach.call($("rcList").querySelectorAll("input"),function(c){c.checked=v});picked();
     });
-    $("fa").addEventListener("input",note);$("fd").addEventListener("change",note);
+    /* typed by hand while everything is ticked: that is the corrected total, so a later tick shares out the right one */
+    $("fa").addEventListener("input",function(){
+      if(now&&!now.cur&&now.items.length>1&&now.items.every(function(x){return x.on})){now.total=amount(this.value);$("rcList").className=part().ok?"":"ask";itemSum()}
+      note();
+    });
+    $("fd").addEventListener("change",note);
     PL.on("sheet:close",function(name){if(name==="Entry"){clear(true);box(false);msg("")}});
   },
   en:{
@@ -179,7 +184,7 @@ PL.module({
       "日期在今天之后，请核对。":"The date is after today - please check.",
       "这是 PayLater 付的。月结单如果会记成欠款，这里再记就重复了。":"Paid with PayLater. If you also record the monthly statement as a debt, this would count twice."},
     tpl:{"只有一部分是我的（共 {0} 项）":"Only part of it is mine ({0} items)","我的：{0} / {1} 项 · {2}":"Mine: {0} of {1} items · {2}",
-      "明细加起来是 {0}，跟总额 {1} 差很多，可能有漏读。":"The items add up to {0}, far from the total of {1}; some may be missing.",
+      "明细加起来是 {0}，跟总额 {1} 差很多，总额可能读错了，请对着收据核对。":"The items add up to {0}, far from the total of {1}. The total may be misread - please check the receipt.",
       "收据已填好（{0}），核对后点「记下来」。":"Filled in from the receipt ({0}). Check it, then tap Save.",
       "这张收据已经记过了：{0} · {1} · {2}":"This receipt is already recorded: {0} · {1} · {2}",
       "收据是 {0}，请自己换成 RM 再填金额。":"The receipt is in {0}. Convert it to RM and type the amount.",
