@@ -517,8 +517,8 @@ html{background:var(--bg)}
 button,a,summary,label{touch-action:manipulation}
 
 /* ---- start screen ---- */
-#splash{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .34s ease-out}
-#splash.out{opacity:0}
+#splash{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .34s ease-out}
+#splash.out{opacity:0;pointer-events:none}
 .spl{display:flex;flex-direction:column;align-items:center;gap:16px;transition:transform .42s var(--ease)}
 #splash.out .spl{transform:scale(1.14)}
 .spl .mark{width:96px;height:96px;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.22),0 0 0 .5px rgba(255,255,255,.14);animation:splpop .5s var(--spring2) both}

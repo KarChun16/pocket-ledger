@@ -8,14 +8,18 @@ syncNow();
 window.addEventListener("online",function(){PL.emit("online");syncNow()});
 document.addEventListener("visibilitychange",function(){if(!document.hidden){PL.emit("visible");syncNow()}});
 
-/* the start screen leaves once the app is drawn (it stays a short moment so it never just flickers) */
+/* the start screen: its animation takes 0.76 s, then it stays a moment before it fades. A tap skips it (and does nothing else: the button under it cannot be seen).
+   localStorage "pocketledger.splash" = "off" leaves at once (the tests use it) */
 (function(){
-  var sp=document.getElementById("splash");if(!sp)return;
-  var wait=Math.max(0,480-(window.performance&&performance.now?performance.now():480));
-  setTimeout(function(){
+  var sp=document.getElementById("splash"),gone=false,hold=1600;if(!sp)return;
+  try{if(localStorage.getItem("pocketledger.splash")==="off")hold=0}catch(e){}
+  function leave(){
+    if(gone)return;gone=true;
     sp.classList.add("out");document.documentElement.classList.add("started");
     setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},420);
-  },wait);
+  }
+  sp.addEventListener("click",leave);
+  if(hold)setTimeout(leave,hold);else leave();
 })();
 
 /* the app is served from the phone's own copy; a new version downloads in the background and then takes over.
