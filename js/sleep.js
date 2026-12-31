@@ -39,6 +39,15 @@ function bars(from,n){
   var out=[];for(var i=n-1;i>=0;i--){var d=addDays(from,-i);out.push({date:d,r:m[d]||null})}
   return out;
 }
+/* the chart of the page: every day is a button with its date - tap a bar to change that night, tap a gap to add it.
+   A gap between two nights (or up to today) shows a +, the days before the first entry do not */
+function dayBars(list,mx){
+  var first=rows()[0];
+  return '<div class="wchart sldays">'+list.map(function(x){
+    var v=x.r?x.r.val:0,low=v>0&&v<GOAL,dd=new Date(x.date+"T00:00:00").getDay(),miss=!v&&first&&x.date>first.date;
+    return '<button type="button" class="wc'+(x.date===today()?" now":"")+'" data-slday="'+x.date+'" aria-label="'+esc(v?tl("{0}：{1}，点来修改",x.date.slice(5),hm(v)):tl("{0}：没有记录，点来补记",x.date.slice(5)))+'"><small class="wv'+(miss?" miss":"")+'">'+(v?num(v):miss?"+":"")+'</small><span class="wb"><i class="'+(low?"low":"")+'" style="height:'+(v/mx*100)+'%"></i></span><small>'+(LANG==="en"?["S","M","T","W","T","F","S"][dd]:["日","一","二","三","四","五","六"][dd])+'</small><small class="wd">'+Number(x.date.slice(8))+'</small></button>';
+  }).join("")+'</div>';
+}
 function barsHtml(list,mx){
   return '<div class="wchart">'+list.map(function(x){
     var v=x.r?x.r.val:0,low=v>0&&v<GOAL,dd=new Date(x.date+"T00:00:00").getDay();
@@ -75,7 +84,7 @@ function drawPage(){
   h+='</div>';
   if(st.n){
     var b=bars(t,14),mx=Math.max(10,b.reduce(function(m,x){return Math.max(m,x.r?x.r.val:0)},0));
-    h+='<div class="card"><h2>'+esc(tl("最近 14 天"))+'</h2>'+barsHtml(b,mx)+'<p class="msg">'+esc(tl("橙色 = 不到 7 小时。成年人一般建议睡 7 小时以上；偶尔少睡没关系，看一周平均。"))+'</p></div>';
+    h+='<div class="card"><h2>'+esc(tl("最近 14 天"))+'</h2>'+dayBars(b,mx)+'<p class="msg">'+esc(tl("点一天就能修改；有「+」的是漏记的，点了补记。"))+'</p><p class="msg">'+esc(tl("橙色 = 不到 7 小时。成年人一般建议睡 7 小时以上；偶尔少睡没关系，看一周平均。"))+'</p></div>';
   }
   h+='<div class="card"><h2>'+esc(tl("历史"))+'</h2>';
   var all=rows().slice().reverse();
@@ -98,13 +107,13 @@ function showDur(){
   el.textContent=h===null?"":hm(h)+(h<GOAL?" · "+tl("不到 7 小时"):"");
   el.className="sldur"+(h!==null&&h<GOAL?" low":"");
 }
-function openForm(id){
+function openForm(id,date){
   var r=id?PL.rec.get(id):null,x=r?X(r):{},all=rows(),last=all.length?X(all[all.length-1]):{};
   editing=r?r.id:null;
   PL.popup("slForm","记睡眠",FORM_HTML);PL.popTitle("slForm",tl(r?"修改记录":"记睡眠"),"😴");
   var f=$("slForm");if(!f.getAttribute("data-wired")){f.setAttribute("data-wired","1");f.addEventListener("click",formClick);f.addEventListener("input",showDur)}
   $("slB").value=r?(x.b||""):(last.b||"");$("slW").value=r?(x.w||""):(last.w||"");
-  $("slD").value=r?r.date:today();$("slDel").hidden=!r;$("slMsg").textContent="";
+  $("slD").value=r?r.date:date||today();$("slDel").hidden=!r;$("slMsg").textContent="";
   if(LANG==="en")trNode(f);
   showDur();openPop("slForm");
 }
@@ -131,6 +140,7 @@ function click(e){
   var b=e.target.closest&&e.target.closest("button");if(!b)return;
   if(b.hasAttribute("data-sladd"))openForm();
   else if(b.hasAttribute("data-sledit"))openForm(+b.getAttribute("data-sledit"));
+  else if(b.hasAttribute("data-slday")){var d=b.getAttribute("data-slday"),r=rows().filter(function(x){return x.date===d})[0];openForm(r?r.id:null,d)}
   else if(b.id==="slAll")tab("sleep");
 }
 
@@ -150,8 +160,9 @@ PL.module({
       "记录天数":"Days logged","最近 14 天":"Last 14 days","历史":"History","还没有记录。":"Nothing yet.","几点睡":"Bedtime","几点起":"Wake-up time","起床那天的日期":"Date you woke up","保存":"Save","删除这天":"Delete this day","再点一次确认删除":"Tap again to delete","已删除":"Deleted",
       "还没有睡眠记录。睡前记下几点睡，起床后记几点起，app 会算出睡了几小时。":"No sleep yet. Note when you go to bed and when you wake up - the app works out the hours.",
       "橙色 = 不到 7 小时。成年人一般建议睡 7 小时以上；偶尔少睡没关系，看一周平均。":"Orange = under 7 hours. Adults are generally advised to sleep 7 hours or more; an odd short night is fine - look at the weekly average.",
+      "点一天就能修改；有「+」的是漏记的，点了补记。":"Tap a day to change it. A + is a missed night - tap to add it.",
       "请填几点睡、几点起（两个时间不能一样）":"Enter bedtime and wake-up time (they cannot be the same)","保存失败，请检查日期":"Could not save - check the date"},
-    tpl:{"{0} 小时 {1} 分":"{0} h {1} min","{0} 小时":"{0} h","{0} 醒来":"Woke up {0}","{0} 晚":"{0} nights","睡了 {0}":"Slept {0}","7 天平均 {0}":"7-day average {0}"}
+    tpl:{"{0} 小时 {1} 分":"{0} h {1} min","{0} 小时":"{0} h","{0} 醒来":"Woke up {0}","{0}：{1}，点来修改":"{0}: {1}, tap to change","{0}：没有记录，点来补记":"{0}: nothing logged, tap to add","{0} 晚":"{0} nights","睡了 {0}":"Slept {0}","7 天平均 {0}":"7-day average {0}"}
   }
 });
 PL.sleep={stats:stats,idOf:idOf,hoursBetween:hoursBetween};

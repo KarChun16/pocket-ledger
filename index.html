@@ -466,7 +466,9 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--tint)}
 
 /* ---- sleep ---- */
 #slHome .stat strong,#slPage .stat strong{font-size:16px;line-height:1.25}.slbig{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.slbig.low,.stat strong.low{color:var(--warn)}
-.wb i.low{background:var(--warn)}.sldur{margin-top:12px;font-size:20px;font-weight:600;min-height:28px}.sldur.low{color:var(--warn)}.lowtag{color:var(--warn);font-weight:600;margin-left:4px}
+.wb i.low{background:var(--warn)}.rectot{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;background:var(--surface2);border-radius:14px;padding:12px 16px;margin:4px 0 8px}.rectot[hidden]{display:none}.rectot span{font-size:14px;color:var(--muted)}.rectot b{font-size:26px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+:root[data-look="soft"] .rectot{background:var(--surface);box-shadow:var(--in-s)}
+.sldays .wc{border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.sldays .wc{justify-content:flex-start}.sldays .wc>.wv{height:17px;min-height:17px;line-height:17px}.sldays .wd{font-variant-numeric:tabular-nums;line-height:1.2}.sldays .wv.miss{color:var(--accent);font-size:15px;font-weight:700}.sldur{margin-top:12px;font-size:20px;font-weight:600;min-height:28px}.sldur.low{color:var(--warn)}.lowtag{color:var(--warn);font-weight:600;margin-left:4px}
 
 /* ---- icons, charts, corners (checked against the unslop list by @heydamir, CC BY 4.0) ---- */
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -1101,8 +1103,8 @@ select:active{opacity:.7}
     </div>
     <div class="card" id="recCard">
       <h2 id="rtitle">每月固定支出</h2>
+      <div class="rectot" id="recTotal" hidden></div>
       <div id="recList"></div>
-      <p class="msg" id="recTotal"></p>
       <div class="grid" style="margin-top:12px">
         <div class="full"><label for="rn">名称</label><input id="rn" type="text" maxlength="60" placeholder="例如：房租、网费、Netflix"></div>
         <div><label for="ra">金额 (RM)</label><input id="ra" type="text" inputmode="numeric" data-cents autocomplete="off" placeholder="0.00"></div>

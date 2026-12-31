@@ -546,15 +546,16 @@ function recurTick(){
   return made;
 }
 function recurView(){
-  var ts=recurs().sort(function(a,b){return a.day-b.day||a.id-b.id}),tot=0;
-  ts.forEach(function(t){if(t.active)tot+=t.amt});
+  var ts=recurs().sort(function(a,b){return a.day-b.day||a.id-b.id}),tot=0,on=0;
+  ts.forEach(function(t){if(t.active){tot+=t.amt;on++}});
   $("recList").innerHTML=ts.length?ts.map(function(t){
     return '<div class="rrow'+(t.active?'':' off')+'"><b>'+esc(t.name)+'</b><div class="amt">'+rm(t.amt)+'</div><div class="info"><span class="tag">'+esc(t.cat)+'</span> '+tl("每月 {0} 号 · {1}",t.day,t.active?tl("下次 {0}",recurNext(t)):"已暂停")+'</div><div class="acts">'+
       '<button class="x" data-rpause="'+t.id+'" aria-label="'+(t.active?"暂停":"恢复")+'" title="'+(t.active?"暂停":"恢复")+'">'+(t.active?"⏸":"▶")+'</button>'+
       '<button class="x" data-redit="'+t.id+'" aria-label="修改">'+ICON_EDIT+'</button>'+
       '<button class="x" data-rdel="'+t.id+'" aria-label="删除">×</button></div></div>';
   }).join(""):'<div class="empty">还没有固定支出</div>';
-  $("recTotal").textContent=ts.length?tl("启用中的固定支出合计：每月 {0}",rm(tot)):"";
+  $("recTotal").hidden=!ts.length;
+  $("recTotal").innerHTML='<span>'+esc(tl("每月合计 · {0} 项",on)+(ts.length>on?tl("（另有 {0} 项暂停，不算在内）",ts.length-on):""))+'</span><b>'+rm(tot)+'</b>';
 }
 var recEditId=null;
 function recForm(on,t){
