@@ -204,14 +204,14 @@ html.locked .wrap,html.locked .tabbar,html.locked .dock{visibility:hidden}
 .shbody>.card{background:transparent;padding:0;margin-bottom:8px}.shbody>.card>h2:first-child{display:none}
 .homerow{margin-top:10px;border-radius:12px;background:var(--surface2);min-height:46px;padding:10px 14px;font-size:16px;border-top:0}
 .homerow:first-child{border-top:0}
-.cchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.cchips{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cchip:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:600px){.cchips{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.cchip:last-child:nth-child(odd){grid-column:auto}}
 .cchip{display:flex;align-items:center;gap:2px;background:var(--surface2);border-radius:14px;padding:8px 5px 8px 9px;min-width:0}
 .cchip .cinfo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;padding:0}
 .cchip .cn{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cchip .cv{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
 .cchip .cg{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cchip .cv.near{color:var(--warn)}.cchip .cv.over{color:var(--bad)}.cchip .cv.done{color:var(--good)}
-.cchip .cbtn{width:32px;height:32px;font-size:18px}
 .tcrow2{display:flex;align-items:center;gap:10px}
 .tcrow2 .tcl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;padding:0}
 .tcrow2 .tcmini{font-size:13px;color:var(--muted)}.tcrow2 .tcbig{font-size:30px;text-align:left}.tcrow2 .tcsub{font-size:13px;color:var(--muted)}
@@ -353,7 +353,12 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .shbar{padding:10px 16px 6px}.shbar h2{font-size:20px}
 .shbody{padding:6px 16px 20px}
 .stat div,.rate,.cchip{border-radius:12px}
-.cchip{position:relative;display:block;padding:8px 10px}.cchip .cbtn{position:absolute;top:8px;right:8px;width:30px;height:30px;font-size:17px;min-height:0;padding:0}.cchip .cn{max-width:calc(100% - 28px)}.cchip .cinfo{width:100%}
+.cchip{position:relative;display:block;padding:0}.cchip .cinfo{width:100%;min-height:72px;padding:9px 70px 11px 12px;justify-content:center}
+/* the + : the circle is what you see, the whole right side of the chip is what you can press. Only the circle moves when pressed, so the touch area never shrinks under the finger */
+.cadd{position:absolute;top:0;right:0;bottom:0;width:72px;border:0;padding:0;margin:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.cadd span{width:48px;height:48px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;line-height:1;background:var(--accent);color:var(--accent-ink);transition:transform .3s var(--spring),background-color .2s,box-shadow .2s}
+.cadd:active span{transform:scale(.86) rotate(90deg);transition-duration:.08s}
+.cchip:has(.cadd:active){transform:none}
 .pgtitle{font-size:22px;margin:4px 0 12px}
 .tcrow,.tlrow{border-top:0;border-radius:0;position:relative;min-height:46px}
 .tcrow+.tcrow::before,.tlrow+.tlrow::before{content:"";position:absolute;top:0;left:0;right:0;border-top:.5px solid var(--line)}
@@ -697,7 +702,7 @@ body.has-dock:not(.kp-on) .wrap,body.on-home:not(.kp-on) .wrap{padding-bottom:ca
 @keyframes chshake{0%,100%{transform:none}15%{transform:translateX(-6px)}30%{transform:translateX(5px)}45%{transform:translateX(-4px)}60%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
 .cchip.fx-good::after{content:"";position:absolute;left:0;right:0;bottom:0;height:100%;background:linear-gradient(to top,rgba(10,132,255,.26),rgba(10,132,255,0));transform-origin:50% 100%;animation:chwave .9s var(--ease) both;pointer-events:none}
 @keyframes chwave{0%{transform:scaleY(0);opacity:1}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-.cfloat{position:absolute;right:12px;bottom:10px;font-size:13px;font-weight:700;font-family:var(--num);color:var(--accent);pointer-events:none;animation:cfloat .9s ease-out both}
+.cfloat{position:absolute;right:74px;bottom:10px;font-size:13px;font-weight:700;font-family:var(--num);color:var(--accent);pointer-events:none;animation:cfloat .9s ease-out both}
 .cfloat.bad{color:var(--bad)}
 @keyframes cfloat{0%{transform:translateY(8px);opacity:0}25%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
 @media (prefers-reduced-motion:reduce){:root .island[data-state][data-tone]{animation:none}.tfx.tbad,.tfx.tgood .tr1,.tfx.tgood.done .tfi,.cchip.fx-bad,.cchip.fx-good::after,.cchip .cbar i,.cfloat{animation:none}.cfloat{display:none}}
@@ -832,6 +837,8 @@ select:active{opacity:.7}
 :root[data-look="soft"] .chip{background:var(--surface);box-shadow:var(--up-xs)}
 :root[data-look="soft"] .chip[aria-pressed="true"]{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:var(--in-s)}
 :root[data-look="soft"] .cbtn,:root[data-look="soft"] .cbtn.plus{background:var(--surface);color:var(--accent);box-shadow:var(--up-xs)}
+:root[data-look="soft"] .cadd span{background:var(--surface);color:var(--accent);box-shadow:var(--up-xs)}
+:root[data-look="soft"] .cadd:active span{box-shadow:var(--in-s)}
 :root[data-look="soft"] .cbtn:active{box-shadow:var(--in-s)}
 :root[data-look="soft"] .cbtn:disabled{box-shadow:none}
 /* switches: a pressed-in track, the chosen piece stands up */

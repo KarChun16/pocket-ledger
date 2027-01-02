@@ -115,7 +115,7 @@ function undo(id){
   return true;
 }
 
-/* ---- home card: one chip per counter - the number and a + ---- */
+/* ---- home card: one chip per counter - the number, and a + whose touch area is the whole right side of the chip ---- */
 function drawHome(el){
   var ix=index(),D=defs().filter(function(d){return !d.hide});
   if(!D.length){el.hidden=true;return}
@@ -127,7 +127,7 @@ function drawHome(el){
     var bar="";
     if(d.limit>0&&d.kind!=="none"){var pct=Math.min(100,Math.round(v/d.limit*1000)/10),p0=lastPct[d.id]===undefined?pct:lastPct[d.id];lastPct[d.id]=pct;bar='<span class="cbar '+st+'" aria-hidden="true"><i style="--w0:'+p0+'%;--w:'+pct+'%"></i></span>'}
     return '<div class="cchip" data-cid="'+esc(d.id)+'" data-mood="'+mood(d)+'"><button class="cinfo" data-copen="'+esc(d.id)+'" aria-label="'+esc(d.name)+'"><span class="cn"><span aria-hidden="true">'+PL.icon(d.icon)+'</span> <span>'+esc(d.name)+'</span></span><span class="cv '+st+'">'+num(v)+'</span><span class="cg">'+esc(goal)+'</span></button>'+
-      '<button class="cbtn plus" data-cplus="'+esc(d.id)+'" aria-label="'+esc(tl("记一次 {0}",d.name))+'">+</button>'+bar+'</div>';
+      '<button class="cadd" data-cplus="'+esc(d.id)+'" aria-label="'+esc(tl("记一次 {0}",d.name))+'"><span aria-hidden="true">+</span></button>'+bar+'</div>';
   }).join("");
 }
 
